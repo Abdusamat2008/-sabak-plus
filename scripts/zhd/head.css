@@ -1,0 +1,25 @@
+/* ===== SABAK+ 0.15 «Жаңы дем» — спокойный светлый стиль (тема std). Старый вид — тема «Бумажная» (paper). =====
+   Файл собирается из head.css + auto.css + tail.css скриптом scripts/gen-zhd.py. Подключается ДО a11y.css. */
+html[data-contrast=std]{--paper:#F3F5F9;--card:#FFFFFF;--ink:#1B2740;--blue:#1A5BE0;--blue-l:#7DA6F5;--muted:#5C6A82;
+  --g5:#2F6BDD;--g4:#2E9A72;--g3:#E4A63C;--g2:#D5605B;--danger:#B4312B;--line:#DDE3EE;
+  --zline:#DDE3EE;--zr:12px;--zsh:0 1px 2px rgba(27,39,64,.05),0 6px 20px rgba(27,39,64,.06);--zdark:#26385F;--ztint:#E9F0FF;--zsoft:#F7F9FC;
+  --head:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html[data-contrast=std] body{background:var(--paper)}
+html[data-contrast=std] .top{background:#fff;border-bottom:1px solid var(--zline);box-shadow:0 1px 0 rgba(27,39,64,.03)}
+html[data-contrast=std] .brand{font:700 1.35rem/1 var(--head);letter-spacing:-.01em;color:var(--ink)}
+html[data-contrast=std] .card,html[data-contrast=std] .kpi,html[data-contrast=std] .jrow,html[data-contrast=std] .menu{border-radius:var(--zr)}
+html[data-contrast=std] .card.sj:hover,html[data-contrast=std] .role-card:hover{transform:none;box-shadow:0 2px 4px rgba(27,39,64,.06),0 10px 28px rgba(27,39,64,.1)}
+html[data-contrast=std] .hd h1{font:700 clamp(1.6rem,4.5vw,2.2rem)/1.15 var(--head);letter-spacing:-.015em}
+html[data-contrast=std] .btn,html[data-contrast=std] .ibtn,html[data-contrast=std] .tag,html[data-contrast=std] input,html[data-contrast=std] select,html[data-contrast=std] textarea{border-radius:10px}
+html[data-contrast=std] .btn{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+html[data-contrast=std] .btn.ghost{background:transparent;color:var(--blue);border-color:var(--zline)}
+html[data-contrast=std] .btn.light{background:#fff;color:var(--ink);border-color:var(--zline)}
+html[data-contrast=std] .ibtn:hover:not(:disabled){box-shadow:none;transform:none;background:var(--ztint)}
+html[data-contrast=std] .nav{border-radius:16px}
+html[data-contrast=std] .nav a.act{background:var(--ztint);color:var(--blue)}
+html[data-contrast=std] .card.dark{background:linear-gradient(135deg,#2A4378,#33528F);color:#fff}
+html[data-contrast=std] .card.dark small{color:#C9D5EE}
+html[data-contrast=std] .card.hl{border-color:var(--blue-l)}
+html[data-contrast=std] .g{border-radius:10px}
+html[data-contrast=std] input,html[data-contrast=std] select,html[data-contrast=std] textarea{border:1px solid #C9D2E3;background:#fff}
+html[data-contrast=std] :focus-visible{outline:3px solid rgba(26,91,224,.45);outline-offset:2px}

@@ -1,0 +1,15 @@
+/* ---- правки после автозамен ---- */
+html[data-contrast=std] .kpi.alert{background:#FDEEED;color:var(--ink);border-color:#F0C4C1}
+html[data-contrast=std] .banner{box-shadow:none;border-radius:var(--zr)}
+html[data-contrast=std] .btn.blue,html[data-contrast=std] .tag.on,html[data-contrast=std] .ab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+html[data-contrast=std] .card.dark .tp{color:#BBD0FA}
+html[data-contrast=std] .auth-side{background:linear-gradient(160deg,#EAF0FF,#F7F9FC);color:var(--ink)}
+/* эмблема: значок в шапке, полный логотип на экранах входа; в остальных темах (paper/контрастные) картинки скрыты */
+.brand .bm,.zlogo{display:none}
+html[data-contrast=std] .brand{display:inline-flex;align-items:center}
+html[data-contrast=std] .brand .bm{display:block;width:30px;height:30px;margin-right:8px;flex:none}
+html[data-contrast=std] .zlogo{display:block;width:min(260px,70%);height:auto;margin:0 0 18px}
+/* боковая панель входа: логотип вместо огромной надписи, читаемый серо-синий текст */
+html[data-contrast=std] .auth-side h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html[data-contrast=std] .auth-side :is(p,small,.lead,li,span){color:var(--muted)!important;opacity:1!important}
+html[data-contrast=std] .auth-side .tape{color:#fff!important}

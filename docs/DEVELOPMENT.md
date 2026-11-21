@@ -124,3 +124,12 @@ Supabase → SQL Editor → вставить **весь** файл `supabase/sch
 
 ## Хроника версий (/updates)
 15 страниц-глав: `updates/<slug>.html` + `css/chron/<slug>.css` + `js/chron/<slug>.js`. Общее ядро: `js/chron.js`, `css/chron.css`, список глав `js/chron/chapters.js` (имена, даты, цвета). Правила для авторов глав: `docs/chronicle/CONTRACT.md`, тексты и факты: `docs/chronicle/briefs.md`. Индекс `updates.html` генерируется `node scripts/build-updates-index.mjs`. Проверка всех глав: `node tests/chron.test.js` (нужен локальный сервер `python3 -m http.server 8765` и playwright). Все демо в главах используют вымышленные данные и помечены «ДЕМО».
+
+## Версия 0.15 «Жаңы дем»
+
+**Выполните `supabase/schema_v12.sql`** (после v11, один раз; повторный запуск безопасен): новые причины оценок и пересчёт архива четверти с порогом.
+
+- **Стиль.** `css/zhd.css` включается для темы `std` («Жаңы дем», по умолчанию); старый вид — тема `paper` («Бумажная») в специальных возможностях. Файл собирается скриптом `python3 scripts/gen-zhd.py` из `scripts/zhd/head.css` + автозамен (резкие рамки, тени, чёрные заливки, ЗАГЛАВНЫЕ в старых CSS) + `tail.css`. После правки старых CSS запустите скрипт снова. `zhd.css` подключается до `a11y.css`.
+- **Четвертная оценка.** `js/quarter.js`: порог = от 3 до 9 баллов, `ceil(учебных дней в четверти / 7)`; контрольная = 2 балла. Пока баллов меньше порога, итог «предварительный». Константы `PACE_DAYS`, `MIN_POINTS`, `MAX_POINTS` — выбор разработчика, не из приказа министерства. Те же числа считает `public._q_need` и `_quarter_archive_do` в `schema_v12.sql`: меняете в одном месте — меняйте в другом. Оценки текущей четверти: `store.gradesOfQ`.
+- **Причины оценок.** `calc.js` → `REASONS` (добавлены `late`, `skipped`, `phone`, `no_uniform`). Для «2» причина обязательна, для «3» по желанию (`store.addGrade`, окно в `app.js`, ограничение `grades_reason_chk` на сервере).
+- **Тесты.** `node tests/quarter.test.mjs` (расчёт), `node tests/v15.test.js` (причины, стиль по умолчанию).
