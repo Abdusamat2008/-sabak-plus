@@ -1,0 +1,21 @@
+// Четвертная оценка 0.15: порог по дням, предварительный/твёрдый итог, подсчёт «сколько ещё нужно». Запуск: node tests/quarter.test.mjs
+import * as Q from '../js/quarter.js';
+import * as T from '../js/termcal.js';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL ') + m); if (!c) fails++; };
+T.setTerms(T.defaultTerms('2026/2027'));
+const G = (v, type = 'hw') => ({ value: v, type, date: '2026-11-10' });
+ok(Q.needFor(5) === 3 && Q.needFor(40) === 6 && Q.needFor(200) === 9, 'порог ограничен 3…9 и растёт с числом дней');
+ok(Q.needFor(49) > Q.needFor(39), 'длинная четверть требует больше оценок, чем короткая');
+const inf = Q.info('2026-11-19');
+ok(inf.num === 2 && inf.phase === 'open' && inf.need === 6, 'идущая четверть определяется по дате (2-я, порог 6)');
+let e = Q.evaluate([G(5)], inf);
+ok(e.prelim === 5 && !e.firm && e.value === null && e.status === 'collect', 'одна пятёрка = предварительно, итог не твёрдый');
+e = Q.evaluate([G(5), G(5), G(4), G(5, 'test'), G(5)], inf);
+ok(e.points === 6 && e.firm && e.value === 5 && e.status === 'ready', 'контрольная = 2 балла: порог набран, итог твёрдый');
+const ended = { ...inf, phase: 'ended' };
+ok(Q.evaluate([G(5)], ended).status === 'insufficient', 'четверть закончилась, оценок мало → итог не выставляется');
+ok(Q.evaluate([G(4), G(4), G(4), G(4), G(4), G(4)], ended).status === 'final', 'четверть закончилась, оценок достаточно → итог');
+ok(Q.neededFor([G(5)], 5, 5, inf) === 5, 'после одной пятёрки нужно ещё 5, чтобы итог был твёрдым «5»');
+ok(Q.neededFor([G(4), G(4), G(3)], 5, 5, inf) >= 3 && Q.neededFor([G(4), G(4), G(3)], 5, 5, inf) !== null, 'расчёт «до пятёрки» учитывает и порог, и среднее');
+ok(Q.info('2026-10-30').phase === 'ended' && Q.info('2026-10-30').num === 1, 'на каникулах показывается только что закончившаяся четверть');
+console.log(fails ? 'FAILS ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);

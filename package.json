@@ -1,6 +1,6 @@
 {
   "name": "sabak-plus",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "description": "SABAK+ — электронный дневник (создатель: muradil.ovv, Abdusamat Muradil)",
   "author": "Abdusamat Muradil (muradil.ovv)",
@@ -16,8 +16,7 @@
     "test:v06": "node tests/v06.test.js",
     "test:v07": "node tests/v07.test.js",
     "test:v08": "node tests/v08.test.js",
-    "test:mobile": "node tests/mobile.js",
-    "test:welcome": "node tests/welcome.test.js"
+    "test:mobile": "node tests/mobile.js"
   },
   "devDependencies": { "playwright": "^1.45.0", "jpeg-js": "^0.4.4", "pg": "^8.11.0" }
 }

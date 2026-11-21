@@ -13,7 +13,7 @@ ok(r.c.ok&&r.c.x===1,'запись (не читающий запрос) не к�
 ok(r.d.error==='network','офлайн без памяти: понятная ошибка network');
 // SW оболочка: все модули перечислены
 const sw=await (await fetch('http://localhost:8765/sw.js')).text();
-const files=require('fs').readdirSync('js').map(f=>'/js/'+f);const miss=files.filter(f=>!sw.includes("'"+f+"'"));ok(!miss.length,'sw.js кэширует все js-модули '+miss.join(','));
+const files=require('fs').readdirSync('js',{withFileTypes:true}).filter(d=>d.isFile()).map(d=>d.name).map(f=>'/js/'+f);const miss=files.filter(f=>!sw.includes("'"+f+"'"));ok(!miss.length,'sw.js кэширует все js-модули '+miss.join(','));
 // демо офлайн: поставить оценку без сети → очередь → синхронизация
 await p.evaluate(()=>__sabak.S.login('teacher'));await p.waitForTimeout(500);
 ok(errs.length===0,'нет ошибок JS '+errs.join('|'));

@@ -138,3 +138,8 @@ html[data-contrast=dark] .keyline .link,html[data-contrast=yb] .keyline .link{co
 .pf-r span{color:var(--muted)}.pf-r b{word-break:break-all;text-align:right}
 .pf-note{margin-top:10px}.pf-pass form{display:grid;gap:12px;max-width:420px}
 .pf-err{color:var(--danger);font-weight:700}.pf-ok{color:#0a7a3d;font-weight:700}
+
+/* 0.15: клик по оценке (кнопка внутри .chips) не должен терять цвет оценки из-за правила «.chips button» в v8.css */
+.chips button.g{flex:none;min-width:28px;height:28px;color:#fff;font-weight:700}
+.chips.big button.g{min-width:34px;height:34px}
+.chips button.g5{background:var(--g5)}.chips button.g4{background:var(--g4)}.chips button.g3{background:var(--g3);color:#111}.chips button.g2{background:var(--g2)}

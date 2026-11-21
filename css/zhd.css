@@ -1,0 +1,162 @@
+/* ===== SABAK+ 0.15 «Жаңы дем» — спокойный светлый стиль (тема std). Старый вид — тема «Бумажная» (paper). =====
+   Файл собирается из head.css + auto.css + tail.css скриптом scripts/gen-zhd.py. Подключается ДО a11y.css. */
+html[data-contrast=std]{--paper:#F3F5F9;--card:#FFFFFF;--ink:#1B2740;--blue:#1A5BE0;--blue-l:#7DA6F5;--muted:#5C6A82;
+  --g5:#2F6BDD;--g4:#2E9A72;--g3:#E4A63C;--g2:#D5605B;--danger:#B4312B;--line:#DDE3EE;
+  --zline:#DDE3EE;--zr:12px;--zsh:0 1px 2px rgba(27,39,64,.05),0 6px 20px rgba(27,39,64,.06);--zdark:#26385F;--ztint:#E9F0FF;--zsoft:#F7F9FC;
+  --head:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html[data-contrast=std] body{background:var(--paper)}
+html[data-contrast=std] .top{background:#fff;border-bottom:1px solid var(--zline);box-shadow:0 1px 0 rgba(27,39,64,.03)}
+html[data-contrast=std] .brand{font:700 1.35rem/1 var(--head);letter-spacing:-.01em;color:var(--ink)}
+html[data-contrast=std] .card,html[data-contrast=std] .kpi,html[data-contrast=std] .jrow,html[data-contrast=std] .menu{border-radius:var(--zr)}
+html[data-contrast=std] .card.sj:hover,html[data-contrast=std] .role-card:hover{transform:none;box-shadow:0 2px 4px rgba(27,39,64,.06),0 10px 28px rgba(27,39,64,.1)}
+html[data-contrast=std] .hd h1{font:700 clamp(1.6rem,4.5vw,2.2rem)/1.15 var(--head);letter-spacing:-.015em}
+html[data-contrast=std] .btn,html[data-contrast=std] .ibtn,html[data-contrast=std] .tag,html[data-contrast=std] input,html[data-contrast=std] select,html[data-contrast=std] textarea{border-radius:10px}
+html[data-contrast=std] .btn{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+html[data-contrast=std] .btn.ghost{background:transparent;color:var(--blue);border-color:var(--zline)}
+html[data-contrast=std] .btn.light{background:#fff;color:var(--ink);border-color:var(--zline)}
+html[data-contrast=std] .ibtn:hover:not(:disabled){box-shadow:none;transform:none;background:var(--ztint)}
+html[data-contrast=std] .nav{border-radius:16px}
+html[data-contrast=std] .nav a.act{background:var(--ztint);color:var(--blue)}
+html[data-contrast=std] .card.dark{background:linear-gradient(135deg,#2A4378,#33528F);color:#fff}
+html[data-contrast=std] .card.dark small{color:#C9D5EE}
+html[data-contrast=std] .card.hl{border-color:var(--blue-l)}
+html[data-contrast=std] .g{border-radius:10px}
+html[data-contrast=std] input,html[data-contrast=std] select,html[data-contrast=std] textarea{border:1px solid #C9D2E3;background:#fff}
+html[data-contrast=std] :focus-visible{outline:3px solid rgba(26,91,224,.45);outline-offset:2px}
+
+/* AUTO — создано scripts/gen-zhd.py, руками не править */
+html[data-contrast=std] .skip{background:var(--zdark)}
+html[data-contrast=std] .top{border-bottom:1px solid var(--zline)}
+html[data-contrast=std] .ibtn{border:1px solid var(--zline)}
+html[data-contrast=std] .ibtn:hover:not(:disabled){box-shadow:var(--zsh)}
+html[data-contrast=std] .usr-b{border:1px solid var(--zline)}
+html[data-contrast=std] .menu{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .nav{border:1px solid var(--zline);box-shadow:var(--zsh)}
+@media(min-width:860px){html[data-contrast=std] .nav a.act{box-shadow:var(--zsh)}}
+html[data-contrast=std] .hd h1{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .tp{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .card{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .card.dark{background:var(--zdark);box-shadow:var(--zsh)}
+html[data-contrast=std] .card.hl{box-shadow:var(--zsh)}
+html[data-contrast=std] .card.sj:hover,
+html[data-contrast=std] .role-card:hover{box-shadow:var(--zsh)}
+html[data-contrast=std] .btn{background:var(--zdark);border:1px solid var(--zline)}
+html[data-contrast=std] .next b{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .ach.got{box-shadow:var(--zsh)}
+html[data-contrast=std] select,
+html[data-contrast=std] input,
+html[data-contrast=std] textarea{border:1px solid var(--zline)}
+html[data-contrast=std] .tag{border:1px solid var(--zline)}
+html[data-contrast=std] .jrow{border:1px solid var(--zline)}
+html[data-contrast=std] .ab,
+html[data-contrast=std] .gb{border:1px solid var(--zline)}
+html[data-contrast=std] .sheet{border-left:1px solid var(--zline)}
+html[data-contrast=std] .sheet h2{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .ai{background:var(--zdark)}
+html[data-contrast=std] .ai h4{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .kpi{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .kpi.alert{background:var(--zdark);box-shadow:var(--zsh)}
+html[data-contrast=std] .status{text-transform:none;letter-spacing:normal;border:1px solid var(--zline)}
+html[data-contrast=std] .sig b{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .pick{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .role-card{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .role-card.dark{background:var(--zdark);box-shadow:var(--zsh)}
+html[data-contrast=std] .role-card b{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .toast-item{background:var(--zdark)}
+html[data-contrast=std] .roleSel{background:var(--zdark)}
+html[data-contrast=std] #tour{background:var(--zdark)}
+html[data-contrast=std] #tour b{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .auth-side{background:var(--zdark);border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .auth-card{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .auth-card h2{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .rp{border:1px solid var(--zline)}
+html[data-contrast=std] .rp:hover,
+html[data-contrast=std] .rp.on{box-shadow:var(--zsh)}
+html[data-contrast=std] .rp b{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .banner{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .av{border:1px solid var(--zline)}
+html[data-contrast=std] .stc{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .codebox{background:var(--zdark)}
+html[data-contrast=std] .modal{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .m-head h2{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .pv img{border:1px solid var(--zline)}
+html[data-contrast=std] .verdict{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .dh-n{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .acc{border:1px solid var(--zline)}
+html[data-contrast=std] .subtabs a{border:1px solid var(--zline)}
+html[data-contrast=std] .subtabs a.on{background:var(--zdark)}
+html[data-contrast=std] .tcard.flag{box-shadow:var(--zsh)}
+html[data-contrast=std] .matrix thead th{background:var(--zdark)}
+html[data-contrast=std] .card.yr:hover{box-shadow:var(--zsh)}
+@media(max-width:899px){html[data-contrast=std] .auth-side{box-shadow:var(--zsh)}}
+@media(max-width:899px){html[data-contrast=std] .auth-card{box-shadow:var(--zsh)}}
+@media(max-width:899px){html[data-contrast=std] .auth-card input[name=code]{text-transform:none;letter-spacing:normal}}
+html[data-contrast=std] .hb i{border:1px solid var(--zline)}
+html[data-contrast=std] .card.sch:hover{box-shadow:var(--zsh)}
+html[data-contrast=std] .msg{border-left:1px solid var(--zline)}
+html[data-contrast=std] .keyv{background:var(--zdark)}
+html[data-contrast=std] .keybox{box-shadow:var(--zsh)}
+html[data-contrast=std] textarea{border:1px solid var(--zline)}
+html[data-contrast=std] .fld input,
+html[data-contrast=std] .fld select,
+html[data-contrast=std] .fld textarea{border:1px solid var(--zline)}
+html[data-contrast=std] .sec{text-transform:none;letter-spacing:normal}
+html[data-contrast=std] .kp.alert{box-shadow:var(--zsh)}
+html[data-contrast=std] .badge{background:var(--zdark)}
+html[data-contrast=std] .cstat{border:1px solid var(--zline)}
+html[data-contrast=std] .pillx{border:1px solid var(--zline)}
+html[data-contrast=std] .shopc{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .shopc:hover{box-shadow:var(--zsh)}
+html[data-contrast=std] .ncard{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .ncard.new{box-shadow:var(--zsh)}
+html[data-contrast=std] .ncard.alert{box-shadow:var(--zsh)}
+html[data-contrast=std] .evd{border:1px solid var(--zline)}
+html[data-contrast=std] .nk{background:var(--zdark)}
+html[data-contrast=std] .na{border:1px solid var(--zline)}
+html[data-contrast=std] .jk{border:1px solid var(--zline)}
+html[data-contrast=std] .gdate input{border:1px solid var(--zline)}
+html[data-contrast=std] .rs{border:1px solid var(--zline)}
+html[data-contrast=std] .amts button{border:1px solid var(--zline)}
+html[data-contrast=std] .dayline{border:1px solid var(--zline)}
+html[data-contrast=std] .cal-year select,
+html[data-contrast=std] .rp-ctl select,
+html[data-contrast=std] .ctl select{border:1px solid var(--zline)}
+html[data-contrast=std] .tl{border:1px solid var(--zline)}
+html[data-contrast=std] .tl-seg{border-right:1px solid var(--zline)}
+html[data-contrast=std] .tm{border:1px solid var(--zline)}
+html[data-contrast=std] .tm.open{box-shadow:var(--zsh)}
+html[data-contrast=std] .tm.break .tm-n,
+html[data-contrast=std] .tm.summer .tm-n{border:1px solid var(--zline)}
+html[data-contrast=std] .tm-s{border:1px solid var(--zline)}
+html[data-contrast=std] .ce-row input{border:1px solid var(--zline)}
+html[data-contrast=std] .jk{border:1px solid var(--zline)}
+html[data-contrast=std] .db{border:1px solid var(--zline)}
+html[data-contrast=std] .hist select{border:1px solid var(--zline)}
+html[data-contrast=std] .gtopic input{border:1px solid var(--zline)}
+html[data-contrast=std] .ed{border:1px solid var(--zline)}
+html[data-contrast=std] .ed-tb{border-bottom:1px solid var(--zline)}
+html[data-contrast=std] .ed-sep{background:var(--zdark)}
+html[data-contrast=std] .ed-sel{border:1px solid var(--zline)}
+html[data-contrast=std] .ed-sw{border:1px solid var(--zline);box-shadow:var(--zsh)}
+html[data-contrast=std] .ed-sw button{border:1px solid var(--zline)}
+html[data-contrast=std] .news-body hr{border-top:1px solid var(--zline)}
+html[data-contrast=std] .rolechip{border:1px solid var(--zline)}
+html[data-contrast=std] .npop{border:1px solid var(--zline);box-shadow:var(--zsh)}
+@media(min-width:860px){html[data-contrast=std] .nbtn.act{box-shadow:var(--zsh)}}
+html[data-contrast=std] .emo button{border:1px solid var(--zline)}
+
+/* ---- правки после автозамен ---- */
+html[data-contrast=std] .kpi.alert{background:#FDEEED;color:var(--ink);border-color:#F0C4C1}
+html[data-contrast=std] .banner{box-shadow:none;border-radius:var(--zr)}
+html[data-contrast=std] .btn.blue,html[data-contrast=std] .tag.on,html[data-contrast=std] .ab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+html[data-contrast=std] .card.dark .tp{color:#BBD0FA}
+html[data-contrast=std] .auth-side{background:linear-gradient(160deg,#EAF0FF,#F7F9FC);color:var(--ink)}
+/* эмблема: значок в шапке, полный логотип на экранах входа; в остальных темах (paper/контрастные) картинки скрыты */
+.brand .bm,.zlogo{display:none}
+html[data-contrast=std] .brand{display:inline-flex;align-items:center}
+html[data-contrast=std] .brand .bm{display:block;width:30px;height:30px;margin-right:8px;flex:none}
+html[data-contrast=std] .zlogo{display:block;width:min(260px,70%);height:auto;margin:0 0 18px}
+/* боковая панель входа: логотип вместо огромной надписи, читаемый серо-синий текст */
+html[data-contrast=std] .auth-side h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html[data-contrast=std] .auth-side :is(p,small,.lead,li,span){color:var(--muted)!important;opacity:1!important}
+html[data-contrast=std] .auth-side .tape{color:#fff!important}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SABAK+ 0.15 — ЖАҢЫ ДЕМ</title>
+<meta name="description" content="Версия 0.15 SABAK+ «Жаңы дем»: спокойный светлый вид для государственной школы, четвертные оценки с порогом по числу учебных дней и причины к низким оценкам.">
+<link rel="canonical" href="https://sabak-plus.vercel.app/updates/0-15-zhany-dem">
+<meta name="theme-color" content="#F3F5F9">
+<meta property="og:type" content="article"><meta property="og:site_name" content="SABAK+"><meta property="og:title" content="SABAK+ 0.15 — ЖАҢЫ ДЕМ"><meta property="og:description" content="Жаңы дем — жаңы баштоо. Спокойный вид, честные четвертные оценки, причины оценок.">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/chron.css"><link rel="stylesheet" href="/css/chron/0-15-zhany-dem.css">
+</head>
+<body class="ch c15">
+<main id="main">
+<section class="hero" id="hero" aria-label="Жаңы дем"><div class="col wide">
+ <p class="vline"><b>0.15</b> · ЖАҢЫ ДЕМ · <time datetime="2026-11-21">21 ноября 2026</time></p>
+ <h1 class="mega" aria-label="ЖАҢЫ ДЕМ">ЖАҢЫ ДЕМ</h1>
+ <p class="sub"><b data-ky="Жаңы дем — тынч баштоо">Жаңы дем — тынч баштоо</b><span>Новое дыхание — спокойное начало</span></p>
+ <p class="story">Версия 0.15 делает SABAK+ спокойнее и честнее: мягкий светлый вид без резких цветов, четвертная оценка, которая зависит от длины четверти, и причины к низким оценкам.</p>
+ <div class="swatch" aria-hidden="true"><i style="--c:#F3F5F9"></i><i style="--c:#FFFFFF"></i><i style="--c:#DDE3EE"></i><i style="--c:#7DA6F5"></i><i style="--c:#1A5BE0"></i><i style="--c:#26385F"></i></div>
+</div></section>
+
+<section class="intro"><div class="col"><h2 data-ky="Спокойный вид">Вид для обычной школы</h2>
+ <p class="story">Прежний «бумажный» стиль яркий и резкий. Для государственной школы мы сделали спокойный светлый вид: белые карточки с тонкой рамкой, мягкие тени, один синий акцент. Он включён по умолчанию. Прежний стиль остаётся в специальных возможностях как «Бумажная».</p></div></section>
+
+<section class="demo" id="demo" aria-label="Демонстрации"><div class="col wide"><p class="demo-tag">ДЕМО · <span data-ky="симуляция">симуляция, данные вымышленные</span></p>
+ <h2 data-ky="Четвертная оценка">Четверть считается по дням</h2>
+ <p class="story">Одна пятёрка в начале четверти больше не «закрепляется» до конца. Итог становится твёрдым, когда набрано достаточно оценок. Сколько именно, зависит от числа учебных дней в четверти: одна оценка примерно на семь дней, контрольная считается за две.</p>
+ <div class="grid">
+  <article class="box wide2"><h3>Порог итога</h3>
+   <label class="rng">Учебных дней в четверти: <b id="dv">40</b><input id="days" type="range" min="15" max="70" value="40" aria-label="Учебных дней в четверти"></label>
+   <p class="big">Нужно баллов оценок: <b id="need">6</b></p>
+   <div class="gr" id="gr" aria-label="Оценки"></div>
+   <div class="row"><button class="bt" data-g="5">+ «5»</button><button class="bt" data-g="4">+ «4»</button><button class="bt" data-g="3">+ «3»</button><button class="bt" data-g="t">+ контрольная «5» ×2</button><button class="bt ghost" id="rst">Сбросить</button></div>
+   <p class="res" id="qres" role="status"></p></article>
+  <article class="box wide2"><h3>Причина оценки</h3>
+   <p class="small">Для «2» причина обязательна, для «3» — по желанию учителя. Ученик и родители видят, что именно нужно исправить.</p>
+   <div class="row" id="gsel"><button class="bt" data-v="2" aria-pressed="true">«2»</button><button class="bt ghost" data-v="3" aria-pressed="false">«3»</button><button class="bt ghost" data-v="4" aria-pressed="false">«4»</button></div>
+   <div class="rs" id="rs"></div><p class="res" id="rres" role="status"></p></article>
+ </div></div></section>
+
+<section class="feat"><div class="col wide"><h2 data-ky="Версия 0.15те эмне бар">Что вошло в версию 0.15</h2><ul class="fl">
+ <li><b>Спокойный светлый вид</b> по умолчанию, прежний стиль можно вернуть</li>
+ <li><b>Новая эмблема</b> и значки приложения</li>
+ <li><b>Порог итога четверти</b> по числу учебных дней</li>
+ <li><b>Предварительная оценка,</b> пока оценок мало</li>
+ <li><b>Подсказка «что если»</b> учитывает порог</li>
+ <li><b>Новые причины:</b> опоздал, пропуск урока, телефон, нет формы</li>
+ <li><b>Причина для «3»</b> по желанию учителя</li>
+ <li><b>Табель и архив:</b> итог не выставляется, если оценок мало</li></ul>
+ <p class="story small">Число «одна оценка на семь дней» выбрано нами как разумное, а не взято из приказа министерства. Школа может попросить изменить его.</p></div></section>
+
+<section class="finale" id="finale" aria-label="Финал"><div class="fin"><p class="q"><b data-ky="Жаңы дем — жаңы баштоо">«Жаңы дем — жаңы баштоо»</b><br><span>Новое дыхание — новое начало</span></p></div></section>
+</main><nav data-chron-end></nav>
+<script type="module">
+import { Chron } from '/js/chron.js';
+Chron.init('0-15-zhany-dem');
+import('/js/chron/0-15-zhany-dem.js').then(m => m.default(Chron));
+</script>
+</body>
+</html>
