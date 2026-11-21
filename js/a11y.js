@@ -6,7 +6,8 @@ import { esc, ui } from './common.js';
 export const DEFAULTS = { scale: 1, contrast: 'std', simple: false, motion: 'auto', spacing: 0, font: 'std', links: false, large: false, cb: false };
 const SCALES = [1, 1.125, 1.25, 1.5, 1.75, 2];
 const THEMES = [
-  ['std', 'Стандартная', 'Бумажный стиль SABAK+', ['#EEEAE2', '#0B0B0B', '#2352D8']],
+  ['std', 'Жаңы дем', 'Спокойный светлый стиль, по умолчанию', ['#F3F5F9', '#1B2740', '#1A5BE0']],
+  ['paper', 'Бумажная', 'Прежний стиль версий 0.1–0.14', ['#EEEAE2', '#0B0B0B', '#2352D8']],
   ['hcl', 'Контрастная светлая', 'Чёрное на белом, толстые рамки', ['#FFFFFF', '#000000', '#0022B8']],
   ['dark', 'Тёмная', 'Светлый текст, меньше слепит', ['#16181D', '#F1F3F7', '#8DB0FF']],
   ['yb', 'Жёлтое на чёрном', 'Максимум для слабого зрения', ['#000000', '#FFE600', '#00E5FF']],
@@ -32,7 +33,7 @@ export function apply(raw) {
   h.dataset.font = p.font; h.dataset.links = p.links ? 'on' : 'off'; h.dataset.large = p.large ? 'on' : 'off'; h.dataset.cb = p.cb ? 'on' : 'off';
   h.dataset.motion = motionOff(p) ? 'reduced' : 'full';
   const m = document.querySelector('meta[name=theme-color]');
-  if (m) m.content = { std: '#0B0B0B', hcl: '#FFFFFF', dark: '#0c0d10', yb: '#000000' }[p.contrast];
+  if (m) m.content = { std: '#FFFFFF', paper: '#0B0B0B', hcl: '#FFFFFF', dark: '#0c0d10', yb: '#000000' }[p.contrast];
 }
 
 const sw = (k, on, title, hint) => `<button class="a11y-sw" role="switch" aria-checked="${on}" data-act="a11y-tog" data-k="${k}"><span>${title}${hint ? `<small>${hint}</small>` : ''}</span><i></i></button>`;

@@ -2,7 +2,8 @@ import * as S from './store.js';
 import { t, setLang, getLang, AFFIRMATIONS } from './i18n.js';
 import * as Ky from './ky.js';
 import * as Privacy from './privacy.js';
-import { TYPES, REASONS, RULES_RU, wavg, finalGrade, fmt1, fmt2, dmy, todayISO, addDays, fiveStreak, sortGrades, mean, trend, isWeekend, gradesNeeded, whatIfTest } from './calc.js';
+import { TYPES, REASONS, RULES_RU, wavg, finalGrade, fmt1, fmt2, dmy, todayISO, addDays, fiveStreak, sortGrades, mean, trend, isWeekend, whatIfTest } from './calc.js';
+import * as Q from './quarter.js';
 import { advise, studentReport, subjectReport, isAtRisk, anonymousSummary, achievements } from './ai.js';
 import * as Tour from './tour.js';
 import * as A11y from './a11y.js';
@@ -26,7 +27,6 @@ import * as Reports from './reports.js';
 import * as IdCard from './idcard.js';
 import * as Backup from './backup.js';
 import * as Profile from './profile.js';
-import * as Welcome from './welcome.js';
 
 const $app = document.getElementById('app');
 const dayFmt = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }); } catch { return d; } };
@@ -96,7 +96,7 @@ function shell(content) {
   const me = S.state().students.find(s => s.id === u.id);
   return `
   <header class="top">
-    <a class="brand" href="#/${u.role}" aria-label="SABAK+">SABAK<b>+</b></a>
+    <a class="brand" href="#/${u.role}" aria-label="SABAK+"><img class="bm" src="/img/logo-mark-96.png" alt="" width="30" height="30">SABAK<b>+</b></a>
     <nav class="nav${many ? ' many' : ''}" aria-label="Навигация">${items}</nav>
     <div class="tools">
       ${netPill()}
@@ -108,7 +108,6 @@ function shell(content) {
           ${S.isLive() ? '' : `<label class="mi">Показать как<select class="roleSel" data-act="role" aria-label="Показать как">${[['student', 'Ученик'], ['parent', 'Родитель'], ['teacher', 'Учитель'], ['admin', 'Директор'], ['deputy', 'Завуч'], ['super', 'Суперадмин']].map(([x, n]) => `<option value="${x}" ${(x === u.role || (u.level === 'deputy' && x === 'deputy') && true) && !(x === 'admin' && u.level === 'deputy') ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="mi" data-act="tour">▶ Демо-сценарий</button>`}
           <a class="mi" href="#/profile">Мой профиль</a>
           <button class="mi" data-act="a11y">Специальные возможности <b>Alt+A</b></button>
-          <button class="mi" data-act="welcome">${Welcome.menuLabel()}</button>
           <button class="mi" data-act="privacy">Политика данных</button>
           <button class="mi" data-act="lang">Язык: <b>${L() === 'ru' ? 'Русский → Кыргызча' : 'Кыргызча → Русский'}</b></button>
           ${u.role === 'admin' ? '<a class="mi" href="#/admin/audit">Журнал аудита</a>' : ''}
@@ -125,11 +124,17 @@ function shell(content) {
 function sidOfSession() { const u = S.state().session; return u.role === 'parent' ? u.child : u.id; }
 
 function needText(r) {
-  if (r.fin == null) return '';
-  if (r.fin >= 5) return L() === 'ru' ? 'Максимальный итог — отлично!' : 'Эң жогорку жыйынтык!';
+  if (r.cur == null) return '';
+  if (r.cur >= 5) return L() === 'ru' ? 'Максимальный итог — отлично!' : 'Эң жогорку жыйынтык!';
   if (r.need === 0) return '';
-  if (r.need == null) return L() === 'ru' ? `До «${r.fin + 1}» пока далеко` : '';
-  return L() === 'ru' ? `До «${r.fin + 1}»: ${r.need === 1 ? 'нужна' : 'нужно'} ещё ${r.need} ${plural(r.need, 'пятёрка', 'пятёрки', 'пятёрок')}` : `«${r.fin + 1}» үчүн дагы ${r.need} беш керек`;
+  if (r.need == null) return L() === 'ru' ? `До «${r.cur + 1}» пока далеко` : '';
+  return L() === 'ru' ? `До «${r.cur + 1}»: ${r.need === 1 ? 'нужна' : 'нужно'} ещё ${r.need} ${plural(r.need, 'пятёрка', 'пятёрки', 'пятёрок')}` : `«${r.cur + 1}» үчүн дагы ${r.need} беш керек`;
+}
+/** Строка итога четверти: «итог «4»» или «предварительно «5» · нужно ещё 5 баллов оценок» */
+function finLine(r) {
+  if (r.cur == null) return '—';
+  if (L() !== 'ru') return `${t('final_')}: «${r.cur}»${r.q.firm ? '' : ' *'}`;
+  return r.q.firm ? `${t('final_')}: «${r.cur}»` : `предварительно «${r.cur}» · нужно ещё ${r.q.missing} ${plural(r.q.missing, 'балл', 'балла', 'баллов')} оценок`;
 }
 
 function studentHome(sid) {
@@ -138,7 +143,7 @@ function studentHome(sid) {
   const overdue = hw.filter(h => !h.done && h.dueDate < todayISO());
   const hrs = new Date().getHours();
   const greet = hrs < 12 ? t('good_morning') : hrs < 18 ? t('good_day') : t('good_evening');
-  const weak = [...rep.subs].filter(r => r.fin != null && r.fin < 5 && r.need != null && r.need <= 6).sort((a, b) => a.avg - b.avg).slice(0, 3);
+  const weak = [...rep.subs].filter(r => r.cur != null && r.cur < 5 && r.need != null && r.need <= 6).sort((a, b) => a.avg - b.avg).slice(0, 3);
   const events = st.events.filter(e => e.cls === me.cls && e.due >= 0 && e.due <= 2);
   const tomorrow = S.lessonsOn(me.cls, todayISO());
   const aff = AFFIRMATIONS[Math.floor(Date.now() / 86400000) % AFFIRMATIONS.length];
@@ -152,7 +157,7 @@ function studentHome(sid) {
   <div class="grid2">
     <section class="card">
       <h2 class="tp">${t('today_important')}</h2>
-      ${weak.map(r => `<a class="row" href="#/${S.state().session.role === 'parent' ? 'parent' : 'student'}/subject/${r.subj}"><div><b>${sjName(r.subj)}</b><small>${needText(r)}</small></div><div class="big">${fmt1(r.avg)}<small>→ «${r.fin + 1}»</small></div></a>`).join('') || `<p class="muted">${t('all_good')}</p>`}
+      ${weak.map(r => `<a class="row" href="#/${S.state().session.role === 'parent' ? 'parent' : 'student'}/subject/${r.subj}"><div><b>${sjName(r.subj)}</b><small>${needText(r)}</small></div><div class="big">${fmt1(r.avg)}<small>→ «${r.cur + 1}»</small></div></a>`).join('') || `<p class="muted">${t('all_good')}</p>`}
       ${overdue.length ? `<a class="row warn" href="#/student/hw"><div><b>${t('not_done', { n: overdue.length })}</b><small>${overdue.map(h => sjName(h.subj)).join(', ')}</small></div><div class="big">!</div></a>` : ''}
       ${events.map(e => `<div class="row"><div><b>${e.kind} · ${e.due === 0 ? (L() === 'ru' ? 'сегодня' : 'бүгүн') : e.due === 1 ? (L() === 'ru' ? 'завтра' : 'эртең') : (L() === 'ru' ? 'послезавтра' : 'бүрсүгүнү')}</b><small>${sjName(e.subj)}</small></div><div class="big">⏰</div></div>`).join('')}
     </section>
@@ -175,11 +180,11 @@ function studentHome(sid) {
 
 function subjectsList(sid, base) {
   const rep = studentReport(sid);
-  return `${head(t('subjects'), '', RULES_RU)}
+  return `${head(t('subjects'), '', Q.RULES_Q(Q.info()))}
   <div class="grid3">${rep.subs.map(r => `<a class="card sj" href="#/${base}/subject/${r.subj}">
      <div class="sj-h"><b>${sjName(r.subj)}</b><span class="big">${fmt1(r.avg)}</span></div>
      <div class="chips">${sortGrades(r.gs).slice(-8).map(chip).join('')}</div>
-     <small class="muted">${t('final_')}: «${r.fin}» ${needText(r) ? '· ' + needText(r) : ''}</small>
+     <small class="muted">${finLine(r)}${r.q.firm && needText(r) ? ' · ' + needText(r) : ''}</small>
    </a>`).join('')}</div>`;
 }
 
@@ -187,7 +192,7 @@ function subjectDetail(sid, sj, back) {
   const r = subjectReport(sid, sj), a = advise(sid, sj);
   const gs = sortGrades(r.gs);
   return `<a class="back" href="#/${back}">← ${t('subjects')}</a>
-  ${head(sjName(sj), '', `${t('avg')}: <b>${fmt2(r.avg)}</b> · ${t('final_')}: <b>«${r.fin ?? '—'}»</b>`)}
+  ${head(sjName(sj), '', `${t('avg')}: <b>${fmt2(r.avg)}</b> · ${r.q.firm ? t('final_') : (L() === 'ru' ? 'предварительно' : 'алдын ала')}: <b>«${r.cur ?? '—'}»</b>`)}
   <div class="grid2">
     <section class="card"><h2 class="tp">${L() === 'ru' ? 'Динамика' : 'Динамика'}</h2><div class="sparkwrap">${spark(gs.map(g => g.value), 280, 70)}</div>
       <div class="chips big">${gs.map(chip).join('')}</div>
@@ -202,13 +207,13 @@ function subjectDetail(sid, sj, back) {
 }
 
 function whatIf(sid, sj, r) {
-  if (r.fin == null) return '';
-  const targets = [3, 4, 5].filter(x => x > r.fin);
+  if (r.cur == null) return '';
+  const targets = [3, 4, 5].filter(x => x > r.cur);
   const w = ui.wi = ui.wi || {};
   const tg = Math.max(w.target || 0, 0) && targets.includes(w.target) ? w.target : targets[0];
   const tv = w.test || 5;
   const wi = whatIfTest(r.gs, tv);
-  const n5 = tg ? gradesNeeded(r.gs, tg, 5) : null, n4 = tg ? gradesNeeded(r.gs, tg, 4) : null;
+  const n5 = tg ? Q.neededFor(r.gs, tg, 5, r.inf) : null, n4 = tg ? Q.neededFor(r.gs, tg, 4, r.inf) : null;
   const fm = n => n == null ? (L() === 'ru' ? 'недостижимо в этой четверти' : '—') : `${n}`;
   return `<section class="card whatif"><h2 class="tp">${L() === 'ru' ? 'А что если?' : 'А эгер...'}</h2>
     <div class="wgrid">
@@ -216,7 +221,7 @@ function whatIf(sid, sj, r) {
         ${tg ? `<p class="res">${L() === 'ru' ? 'Нужно получить подряд' : 'Удаа алуу керек'}: <b>${fm(n5)}</b> ${n5 != null ? L() === 'ru' ? plural(n5, 'пятёрку', 'пятёрки', 'пятёрок') : 'беш' : ''}<br><small>${L() === 'ru' ? 'или' : 'же'} <b>${fm(n4)}</b> ${n4 != null ? L() === 'ru' ? plural(n4, 'четвёрку', 'четвёрки', 'четвёрок') : 'төрт' : ''}</small></p>` : `<p class="res">${L() === 'ru' ? 'Максимальный итог уже достигнут' : 'Эң жогорку жыйынтык'}</p>`}</div>
       <div><label>${L() === 'ru' ? 'Если следующая контрольная будет' : 'Эгер кийинки текшерүү'}<select data-act="wi-test">${[5, 4, 3, 2].map(x => `<option value="${x}" ${x === tv ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
         <p class="res">${L() === 'ru' ? 'Среднее станет' : 'Орточо'} <b>${fmt2(wi.avg)}</b> → ${L() === 'ru' ? 'итог' : 'жыйынтык'} <b>«${wi.fin}»</b></p></div>
-    </div><small>${RULES_RU}</small></section>`;
+    </div><small>${Q.RULES_Q(r.inf)}</small></section>`;
 }
 
 function hwPage(sid, canToggle) {
@@ -252,11 +257,11 @@ function teacherJournal() {
   const students = S.studentsOf(ui.cls), today = todayISO();
   const att = st.att[today] || {};
   const typeBtns = Object.keys(TYPES).map(k => `<button class="tag ${ui.type === k ? 'on' : ''}" data-act="type" data-v="${k}">${typeName(k)}${TYPES[k].w > 1 ? ' ×2' : ''}</button>`).join('');
-  const gdate = ui.gdate || today;
+  const gdate = ui.gdate || today, qinf = Q.info();
   const rows = students.map(s => {
-    const gs = S.gradesOf(s.id, ui.subj), avg = wavg(gs), cur = att[s.id];
+    const gs = S.gradesOfQ(s.id, ui.subj), avg = wavg(gs), cur = att[s.id], qq = Q.evaluate(gs, qinf);
     return `<div class="jrow">
-      <div class="jn jn-av">${avatar(s, 38)}<div><b>${esc(s.name)}</b><small>${fmt1(avg)} ${gs.length ? `· ${t('final_')} «${finalGrade(gs)}»` : ''}</small></div></div>
+      <div class="jn jn-av">${avatar(s, 38)}<div><b>${esc(s.name)}</b><small>${fmt1(avg)} ${gs.length ? `· ${qq.firm ? t('final_') : (L() === 'ru' ? 'предв.' : 'алдын ала')} «${qq.prelim}»${qq.firm ? '' : ` · ${qq.points}/${qq.need}`}` : ''}</small></div></div>
       <div class="jrecent">${sortGrades(gs).slice(-5).map(chip).join('') || '<small class="muted">—</small>'}</div>
       <div class="jatt" role="group" aria-label="${t('attendance')}">
         <button class="ab p ${cur === 'p' ? 'on' : ''}" data-act="att" data-sid="${s.id}" data-v="p" aria-label="${t('present')} ${esc(s.name)}">✓</button>
@@ -292,10 +297,10 @@ function reasonModal() {
   const g = ui.gr; if (!g) return '';
   const st = S.student(g.sid);
   return `<div class="modal-bg" data-act="gr-cancel"></div><div class="modal gr-modal" role="dialog" aria-modal="true" aria-label="Причина оценки"><button class="ibtn close" data-act="gr-cancel" aria-label="Закрыть">✕</button>
-  <h2>Оценка «${g.v}» · ${esc(st ? st.name : '')}</h2><p class="muted">Низкая оценка требует причины: её увидят ученик и родители, так оценка остаётся честной.</p>
+  <h2>Оценка «${g.v}» · ${esc(st ? st.name : '')}</h2><p class="muted">${g.v <= 2 ? 'Оценка «2» требует причины: её увидят ученик и родители, так оценка остаётся честной.' : 'Для «3» причина по желанию: выберите, если хотите, чтобы ученик понимал, что исправить. Можно поставить без причины.'}</p>
   <div class="reasons" role="radiogroup" aria-label="Причина">${Object.entries(REASONS).map(([k, [e, n]]) => `<button type="button" class="rs ${g.reason === k ? 'on' : ''}" role="radio" aria-checked="${g.reason === k}" data-act="gr-reason" data-v="${k}"><span>${e}</span>${n}</button>`).join('')}</div>
   <form data-form="gr-save"><label class="fld"><span>Комментарий ${g.reason === 'other' ? '(обязательно)' : '(необязательно)'}</span><input name="note" maxlength="300" ${g.reason === 'other' ? 'required minlength="3"' : ''} placeholder="Например: тетрадь не принесён, обещал исправить"></label>
-  <div class="nav-row"><button type="button" class="btn ghost" data-act="gr-cancel">Отмена</button><button class="btn blue" type="submit" ${g.reason ? '' : 'disabled'}>Поставить «${g.v}»</button></div></form></div>`;
+  <div class="nav-row"><button type="button" class="btn ghost" data-act="gr-cancel">Отмена</button><button class="btn blue" type="submit" ${g.reason || g.v === 3 ? '' : 'disabled'}>Поставить «${g.v}»</button></div></form></div>`;
 }
 function lessonModal() {
   if (!ui.lesson) return '';
@@ -318,7 +323,7 @@ function sheetView() {
   const key = s.id + ui.subj;
   return `<div class="sheet-bg" data-act="close-sheet"></div><aside class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.name)}">
     <button class="ibtn close" data-act="close-sheet" aria-label="Закрыть">✕</button>
-    <h2>${esc(s.name)}</h2><p class="sub">${s.cls} · ${sjName(ui.subj)} · ${t('avg')} <b>${fmt2(r.avg)}</b> · ${t('final_')} <b>«${r.fin ?? '—'}»</b></p>
+    <h2>${esc(s.name)}</h2><p class="sub">${s.cls} · ${sjName(ui.subj)} · ${t('avg')} <b>${fmt2(r.avg)}</b> · ${r.q.firm ? t('final_') : (L() === 'ru' ? 'предв.' : 'алдын ала')} <b>«${r.cur ?? '—'}»</b></p>
     <div class="sparkwrap">${spark(gs.map(g => g.value), 300, 60)}</div>
     <div class="chips big">${gs.map(chip).join('')}</div>
     <div class="attline">${att.map(x => `<i class="a ${x.v || 'x'}" title="${dmy(x.date)}"></i>`).join('')}<small>${t('attendance')} · 10 ${L() === 'ru' ? 'дн.' : 'күн'}</small></div>
@@ -335,8 +340,8 @@ function sheetView() {
 
 function teacherClass() {
   const students = S.studentsOf(ui.cls), today = todayISO(), att = S.state().att[today] || {};
-  const fins = students.map(s => finalGrade(S.gradesOf(s.id, ui.subj))).filter(x => x != null);
-  const avgs = students.map(s => wavg(S.gradesOf(s.id, ui.subj))).filter(x => x != null);
+  const qinf = Q.info(), fins = students.map(s => Q.evaluate(S.gradesOfQ(s.id, ui.subj, qinf), qinf).prelim).filter(x => x != null);
+  const avgs = students.map(s => wavg(S.gradesOfQ(s.id, ui.subj, qinf))).filter(x => x != null);
   const dist = [2, 3, 4, 5].map(v => ({ v, n: fins.filter(f => f === v).length }));
   const maxn = Math.max(1, ...dist.map(d => d.n));
   const marked = students.filter(s => att[s.id]).length, pres = students.filter(s => att[s.id] === 'p' || att[s.id] === 'l').length;
@@ -388,7 +393,7 @@ function parentWeek() {
 const empty = (title, text) => `<div class="card lock"><div class="big-ic">🕓</div><h2>${title}</h2><p>${text}</p></div>`;
 function demoPicker() {
   const roles = [['student', '🎓'], ['parent', '👪'], ['teacher', '📘'], ['admin', '🏫']];
-  return `<div class="auth"><div class="auth-top"><button class="ibtn" data-act="lang">${L() === 'ru' ? 'КЫ' : 'RU'}</button></div><div class="auth-grid"><aside class="auth-side"><div class="tape">ДЕМО-РЕЖИМ</div><h1>SABAK<span>+</span></h1><p class="lead">${t('app_tag')}</p><p class="note">Данные демо хранятся только в вашем браузере. Настоящая работа школы — после входа по приглашению.</p></aside>
+  return `<div class="auth"><div class="auth-top"><button class="ibtn" data-act="lang">${L() === 'ru' ? 'КЫ' : 'RU'}</button></div><div class="auth-grid"><aside class="auth-side"><img class="zlogo" src="/img/logo-full-900.png" alt="SABAK+ — Твой учебный путь" width="260" height="83"><div class="tape">ДЕМО-РЕЖИМ</div><h1>SABAK<span>+</span></h1><p class="lead">${t('app_tag')}</p><p class="note">Данные демо хранятся только в вашем браузере. Настоящая работа школы — после входа по приглашению.</p></aside>
     <div class="auth-main"><div class="auth-card wide-card"><h2>${t('pick_role')}</h2><div class="roles">${roles.map(([r, e], i) => `<button class="role-card ${i % 2 ? 'dark' : ''}" data-act="login" data-role="${r}"><span class="em" aria-hidden="true">${e}</span><b>${t('role_' + r)}</b><small>${t('role_' + r + '_d')}</small></button>`).join('')}</div>
     <p class="tourcta"><button class="btn blue" data-act="tour">▶ Показать, как это работает (2 минуты)</button></p><p class="alt"><button class="link" data-act="demo-back">← Ко входу</button></p></div></div></div></div>`;
 }
@@ -508,7 +513,6 @@ function render() {
   document.body.classList.toggle('is-auth', authLike);
   document.body.classList.toggle('un-on', !authLike && /(^|\/)un(\/|$)/.test(route()));
   window.scrollTo(0, y);
-  if (!authLike) Welcome.maybe();
   const sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = sheetScroll;
   if (focusId) { const f = document.getElementById(focusId); if (f) f.focus(); }
 }
@@ -548,7 +552,6 @@ document.addEventListener('click', async e => {
   if (act === 'demo-back') { ui.demoPick = false; render(); return; }
   if (act === 'logout') { ui.menu = false; S.logout(); location.hash = ''; ui.demoPick = false; render(); return; }
   if (act === 'to-live') { S.switchMode('live'); location.hash = ''; render(); return; }
-  if (act === 'welcome') { ui.menu = false; render(); Welcome.open(); return; }
   if (act === 'privacy') { Privacy.open(); return; }
   if (act === 'lang') { S.setPrefs({ lang: st.prefs.lang === 'ru' ? 'ky' : 'ru' }); return; }
   if (A11y.act(act, el)) return;
@@ -559,7 +562,7 @@ document.addEventListener('click', async e => {
   if (act === 'type') { ui.type = el.dataset.v; render(); return; }
   if (act === 'grade') {
     const sid = el.dataset.sid, v = Number(el.dataset.v);
-    if (v <= 2) { ui.gr = { sid, v, reason: null }; render(); return; }
+    if (v <= 3) { ui.gr = { sid, v, reason: null }; render(); return; }
     try { S.addGrade({ sid, subj: ui.subj, value: v, type: ui.type, date: ui.gdate || null, topic: (ui.gtopic || '').trim() || null }); } catch (er) { toast(er.message, 'warn'); return; }
     ui.lastSave = Date.now(); render(); scheduleFlush(); return;
   }
@@ -610,8 +613,8 @@ document.addEventListener('submit', async e => {
   if (f.dataset.form === 'mail') { S.sendMail(fd.get('cat'), String(fd.get('text')).trim()); ui.mailOk = true; render(); setTimeout(() => { ui.mailOk = false; }, 100); toast(t('mail_ok'), 'ok'); scheduleFlush(); return; }
   if (f.dataset.form === 'student') { const name = String(fd.get('name')).trim(); S.addStudent(name, ui.cls).then(r => { ui.newCode = { name, code: r.code }; ui.lastSave = Date.now(); render(); scheduleFlush(); }).catch(er => toast(er.message, 'warn')); return; }
   if (f.dataset.form === 'gr-save') {
-    const g = ui.gr; if (!g || !g.reason) return;
-    try { S.addGrade({ sid: g.sid, subj: ui.subj, value: g.v, type: ui.type, reason: g.reason, note: String(fd.get('note') || '').trim(), date: ui.gdate || null, topic: (ui.gtopic || '').trim() || null }); } catch (er) { toast(er.message, 'warn'); return; }
+    const g = ui.gr; if (!g || (!g.reason && g.v <= 2)) return;
+    try { S.addGrade({ sid: g.sid, subj: ui.subj, value: g.v, type: ui.type, reason: g.reason || null, note: String(fd.get('note') || '').trim(), date: ui.gdate || null, topic: (ui.gtopic || '').trim() || null }); } catch (er) { toast(er.message, 'warn'); return; }
     ui.gr = null; ui.lastSave = Date.now(); render(); scheduleFlush(); return;
   }
   if (f.dataset.form === 'lesson') {
@@ -637,7 +640,6 @@ if (location.hash.includes('access_token')) {
   const type = API.sessionFromHash(location.hash); history.replaceState(null, '', location.pathname);
   if (type === 'recovery') { recovering = true; S.switchMode('live'); ui.auth = { mode: 'recover-set', step: 1, d: {}, err: '', info: '' }; }
 }
-if (new URLSearchParams(location.search).has('welcome')) Welcome.forceNext();
 if (new URLSearchParams(location.search).has('demo')) { if (!S.state().session) { S.switchMode('demo'); ui.demoPick = true; location.hash = ''; } history.replaceState(null, '', location.pathname); }
 Tour.init({ S, ui, go, render, scheduleFlush, Net });
 if (S.isLive()) setTimeout(() => { const u = S.state().session; if (u && u.level === 'director') Archive.autoClose(); }, 4000);

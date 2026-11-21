@@ -7,6 +7,7 @@ import * as Sch from './sched.js';
 import * as API from './api.js';
 import * as Net from './net.js';
 import * as Term from './termcal.js';
+import * as Q from './quarter.js';
 import { DOC_TYPES } from './docs.js';
 
 // Два режима: demo (всё в браузере, для знакомства с продуктом) и live (Supabase). Данные в обоих хранятся в одной форме,
@@ -258,7 +259,7 @@ export function addGrade({ sid, subj: sj, value, type, reason = null, note = nul
   if (value <= 2 && !reason) throw new Error('Для оценки «2» укажите причину');
   if (reason === 'other' && String(note || '').trim().length < 3) throw new Error('Опишите причину');
   const g = { id: isLive() ? gid() : uid('g'), sid, subj: sj, value, type, date: date || todayISO(), by: S.session ? S.session.id : 't1' };
-  if (value <= 2) { g.reason = reason; g.note = note ? String(note).trim().slice(0, 300) : null; }
+  if (value <= 3 && (reason || value <= 2)) { g.reason = reason; g.note = note ? String(note).trim().slice(0, 300) : null; }   // для «2» причина обязательна, для «3» — по желанию учителя
   if (topic && String(topic).trim()) g.topic = String(topic).trim().slice(0, 120);
   if (comment && String(comment).trim()) g.comment = String(comment).trim().slice(0, 300);
   g.ts = new Date().toISOString();
@@ -337,6 +338,8 @@ export function addLesson({ cls, subj: sj, topic, hw, due }) {   // демо: д
   save(); emit();
 }
 export const gradesOf = (sid, sj) => sortGrades(S.grades.filter(g => g.sid === sid && (!sj || g.subj === sj)));
+/** Оценки только текущей четверти (на каникулах — только что закончившейся) */
+export const gradesOfQ = (sid, sj, inf) => { inf = inf || Q.info(); return gradesOf(sid, sj).filter(g => Q.inRange(g, inf)); };
 export const hwFor = sid => { const st = S.students.find(s => s.id === sid); return S.homework.filter(h => h.cls === (st && st.cls)).map(h => ({ ...h, dueDate: h.dueDate || addDays(todayISO(), h.due), done: !!(S.hwDone[h.id] && S.hwDone[h.id][sid]) })); };
 export const attOf = (sid, n = 10) => schoolDaysBack(n).map(d => ({ date: d, v: (S.att[d] && S.att[d][sid]) || null }));
 export const student = sid => S.students.find(s => s.id === sid);
@@ -742,7 +745,7 @@ export async function hydrate() {
   const m0 = mut;
   const [prof] = await API.select('profiles', `id=eq.${uidv}&select=*`);
   if (!prof) { S.session = { id: uidv, role: null, needsProfile: true, name: '' }; save(); emit(); return; }
-  const base = { id: uidv, name: prof.full_name, role: UIROLE[prof.role], level: prof.role, status: prof.status, phone: prof.phone, lang: prof.lang, created: prof.created_at, email: API.session() && API.session().user.email };
+  const base = { id: uidv, name: prof.full_name, role: UIROLE[prof.role], level: prof.role, status: prof.status, phone: prof.phone, lang: prof.lang, email: API.session() && API.session().user.email };
   if (prof.status !== 'active') { S.session = base; save(); emit(); return; }
   if (prof.school_id && !noStatusRpc) {   // приостановленная школа: понятное сообщение вместо пустого экрана
     try { const ss = await API.rpc('my_school_status'); if (ss && ss.status === 'suspended') { S.session = { ...base, suspended: true, suspendedReason: ss.reason, schoolName: ss.name }; save(); emit(); return; } } catch { noStatusRpc = true; }

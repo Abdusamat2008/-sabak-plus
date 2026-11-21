@@ -3,6 +3,7 @@ import * as S from './store.js';
 import * as API from './api.js';
 import * as RC from './rcache.js';
 import * as T from './termcal.js';
+import * as Q from './quarter.js';
 
 const KEY = 'sabak.v9.demo', live = () => S.isLive();
 const err = error => ({ ok: false, error });
@@ -69,7 +70,7 @@ function tick() {
     const by = {};
     st.grades.filter(g => g.date >= t.starts && g.date <= t.ends).forEach(g => { (by[g.sid + '|' + g.subj] = by[g.sid + '|' + g.subj] || []).push([g.value, g.type, g.date, g.topic || null]); });
     let rows = 0;
-    Object.entries(by).forEach(([k, gs]) => { const [sid, subj] = k.split('|'), s = st.students.find(x => x.id === sid), f = fin(gs); d.qa.push({ year: t.year, q: t.num, sid, name: s ? s.name : '—', cls: s ? s.cls : '', subj, g: gs.sort((a, b) => a[2].localeCompare(b[2])), n: gs.length, avg: f.avg, final: f.final }); rows++; });
+    Object.entries(by).forEach(([k, gs]) => { const [sid, subj] = k.split('|'), s = st.students.find(x => x.id === sid), f = fin(gs); if (f.final != null && Q.points(gs.map(x => ({ type: x[1] }))) < Q.needFor(Q.schoolDays(t.starts, t.ends))) f.final = null; d.qa.push({ year: t.year, q: t.num, sid, name: s ? s.name : '—', cls: s ? s.cls : '', subj, g: gs.sort((a, b) => a[2].localeCompare(b[2])), n: gs.length, avg: f.avg, final: f.final }); rows++; });
     d.runs.push({ year: t.year, q: t.num, at: new Date().toISOString(), rows }); done.push({ year: t.year, quarter: t.num, rows });
   });
   if (done.length) save();

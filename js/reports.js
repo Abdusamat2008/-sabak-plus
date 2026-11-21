@@ -2,6 +2,7 @@
 import * as S from './store.js';
 import * as V from './v9data.js';
 import * as T from './termcal.js';
+import * as Q from './quarter.js';
 import * as X_ from './export.js';
 import { wavg, roundHalfUp, fmt2, dmy } from './calc.js';
 import { esc, ui, head, toast, sjName } from './common.js';
@@ -94,7 +95,7 @@ export function historyPage(sid) {
   H.rows.forEach(r => put(r.year, r.quarter, r.subject, r.final, r.src));
   [1, 2, 3, 4].forEach(q => { const rg = T.rangeOf(cur, q); if (!rg || T.today() < rg[0]) return;
     const bySj = {}; S.state().grades.filter(g => g.sid === sid && g.date >= rg[0] && g.date <= rg[1]).forEach(g => (bySj[g.subj] = bySj[g.subj] || []).push(g));
-    Object.entries(bySj).forEach(([sj, gs]) => { if (!(years[cur] && years[cur][sj] && years[cur][sj][q])) put(cur, q, sj, roundHalfUp(wavg(gs)), T.today() <= rg[1] ? 'live' : 'journal'); }); });
+    Object.entries(bySj).forEach(([sj, gs]) => { if (!(years[cur] && years[cur][sj] && years[cur][sj][q])) put(cur, q, sj, Q.points(gs) >= Q.needFor(Q.schoolDays(rg[0], rg[1])) ? roundHalfUp(wavg(gs)) : null, T.today() <= rg[1] ? 'live' : 'journal'); }); });
   const labels = Object.keys(years).sort().reverse(); if (!labels.includes(cur)) labels.unshift(cur);
   const x = HX(), year = x.year && labels.includes(x.year) ? x.year : labels[0];
   const tabs = `<div class="mb-tabs" role="tablist" aria-label="Учебные годы">${labels.map(y => `<button role="tab" aria-selected="${y === year}" class="${y === year ? 'on' : ''}" data-act="hist-year" data-v="${y}">${y}${y === cur ? ' · сейчас' : ''}</button>`).join('')}</div>`;
@@ -133,7 +134,7 @@ export function pastPage() {
   const get = (q, sj) => H.rows.find(r => r.year === year && r.quarter === q && r.subject === sj);
   const subs = u.role === 'teacher' ? st.subjects.filter(s => (u.subjects || []).includes(s.id)) : st.subjects;
   const opts = v => ['', 5, 4, 3, 2].map(o => `<option value="${o}" ${String(v ?? '') === String(o) ? 'selected' : ''}>${o === '' ? '—' : o}</option>`).join('');
-  const rows = subs.map(s => `<tr><td><b>${esc(sjName(s.id))}</b></td>${[1, 2, 3, 4, 5].map(q => { const r = get(q, s.id); return r && r.src === 'archive' ? `<td class="hc"><span class="g g${r.final}" title="Архив системы, изменить нельзя">${r.final}</span> 🔒</td>` : `<td class="hc"><select data-act="past-set" data-q="${q}" data-sj="${s.id}" aria-label="${esc(sjName(s.id))}, ${q === 5 ? 'год' : q + ' четверть'}">${opts(r && r.final)}</select></td>`; }).join('')}</tr>`).join('');
+  const rows = subs.map(s => `<tr><td><b>${esc(sjName(s.id))}</b></td>${[1, 2, 3, 4, 5].map(q => { const r = get(q, s.id); return r && r.src === 'archive' ? (r.final == null ? `<td class="hc"><span class="muted" title="Архив системы: оценок в четверти было мало для итога">—</span> 🔒</td>` : `<td class="hc"><span class="g g${r.final}" title="Архив системы, изменить нельзя">${r.final}</span> 🔒</td>`) : `<td class="hc"><select data-act="past-set" data-q="${q}" data-sj="${s.id}" aria-label="${esc(sjName(s.id))}, ${q === 5 ? 'год' : q + ' четверть'}">${opts(r && r.final)}</select></td>`; }).join('')}</tr>`).join('');
   return `${top}${sel}<section class="card"><div class="tblw"><table class="tbl hist"><thead><tr><th>Предмет</th><th>1 чт.</th><th>2 чт.</th><th>3 чт.</th><th>4 чт.</th><th>Год</th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted">Каждое изменение сохраняется сразу и записывается в журнал действий. Учитель вносит свои предметы, классный руководитель и администрация всё.</p></section>`;
 }
 

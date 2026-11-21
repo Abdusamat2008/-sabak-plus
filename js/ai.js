@@ -1,14 +1,15 @@
 // ЖАРДАМЧЫ AI (встроенный анализ). Только рекомендации: функции ничего не пишут в оценки.
 // Каждый вывод объясним: показываем числа, на которых он основан.
-import { wavg, finalGrade, fivesNeeded, trend, sortGrades, mean, fmt1, fmt2, dmy, RULES_RU } from './calc.js';
-import { SUBJECTS, subj, gradesOf, attOf } from './store.js';
+import { wavg, trend, sortGrades, mean, fmt1, fmt2, dmy, RULES_RU } from './calc.js';
+import { SUBJECTS, subj, gradesOfQ, attOf } from './store.js';
+import * as Q from './quarter.js';
 
 export function subjectReport(sid, sj) {
-  const gs = gradesOf(sid, sj);
-  const avg = wavg(gs), fin = finalGrade(gs);
-  const need = fin != null && fin < 5 ? fivesNeeded(gs, fin + 1) : null;
+  const inf = Q.info(), gs = gradesOfQ(sid, sj, inf), q = Q.evaluate(gs, inf);
+  const avg = wavg(gs), fin = q.value, cur = q.value != null ? q.value : q.prelim;   // fin — твёрдый итог (или null), cur — итог либо предварительная
+  const need = cur != null && cur < 5 ? Q.neededFor(gs, cur + 1, 5, inf) : null;
   const tr = trend(gs);
-  return { subj: sj, gs, n: gs.length, avg, fin, need, tr };
+  return { subj: sj, gs, n: gs.length, avg, fin, cur, q, inf, need, tr };
 }
 
 export function studentReport(sid) {
@@ -35,10 +36,10 @@ export function advise(sid, sj) {
   if (r.n < 3) out.warnings.push(`Данных мало: всего ${r.n} оцен${r.n === 1 ? 'ка' : 'ки'}. Выводы предварительные.`);
 
   // расчёт четвертной
-  out.explain.push(`Среднее взвешенное по ${r.n} оценкам: ${fmt2(r.avg)}. ${RULES_RU}`);
-  out.explain.push(`Предполагаемая четвертная оценка: «${r.fin}».`);
-  if (r.need != null && r.need > 0) out.explain.push(`Чтобы итог стал «${r.fin + 1}», нужно ещё ${r.need} ${r.need === 1 ? 'пятёрка' : r.need < 5 ? 'пятёрки' : 'пятёрок'} (при текущих весах).`);
-  if (r.need === null && r.fin < 5) out.explain.push(`До «${r.fin + 1}» далеко: потребуется больше 20 пятёрок.`);
+  out.explain.push(`Среднее взвешенное по ${r.n} оценкам ${r.inf.num}-й четверти: ${fmt2(r.avg)}. ${Q.RULES_Q(r.inf)}`);
+  out.explain.push(r.q.firm ? `Предполагаемая четвертная оценка: «${r.cur}».` : `Предварительно «${r.cur}», но итог ещё не твёрдый: набрано ${r.q.points} из ${r.q.need} баллов оценок (контрольная = 2).`);
+  if (r.need != null && r.need > 0) out.explain.push(`Чтобы итог стал «${r.cur + 1}», нужно ещё ${r.need} ${r.need === 1 ? 'пятёрка' : r.need < 5 ? 'пятёрки' : 'пятёрок'} (при текущих весах и пороге).`);
+  if (r.need === null && r.cur < 5) out.explain.push(`До «${r.cur + 1}» далеко: потребуется больше 20 пятёрок.`);
 
   // динамика
   if (r.tr != null) {
@@ -63,7 +64,7 @@ export function advise(sid, sj) {
   });
 
   // рекомендации
-  if (r.fin <= 3) out.recs.push('Разобрать с учеником темы, где были «3» и «2»; предложить короткие задания на повторение 2–3 раза в неделю.');
+  if (r.cur <= 3) out.recs.push('Разобрать с учеником темы, где были «3» и «2»; предложить короткие задания на повторение 2–3 раза в неделю.');
   if (r.tr != null && r.tr <= -0.9) out.recs.push('Поговорить с учеником и родителями: что изменилось в последние недели? Предложить консультацию или дополнительное занятие.');
   if (tests.length >= 2 && mean(tests) < 3.5) out.recs.push('Перед следующей контрольной дать тренировочный вариант с разбором ошибок.');
   if (r.need === 1) out.recs.push('Одна хорошая работа переводит итог на балл выше — предложите ученику возможность исправить оценку.');
@@ -88,7 +89,10 @@ export function anonymousSummary(sid, sj) {
     subject: subj(sj).ru,
     grades: sortGrades(r.gs).map(g => ({ value: g.value, type: g.type, date: g.date })),
     weightedAverage: r.avg != null ? Number(r.avg.toFixed(2)) : null,
-    proposedQuarterGrade: r.fin,
+    proposedQuarterGrade: r.cur,
+    quarterGradeIsFirm: r.q.firm,
+    pointsCollected: r.q.points,
+    pointsRequired: r.q.need,
     fivesNeededForNextGrade: r.need,
     trend: r.tr != null ? Number(r.tr.toFixed(2)) : null,
   };

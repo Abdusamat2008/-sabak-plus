@@ -1,7 +1,8 @@
 // Математический анализ успеваемости: показатели, корреляция, тренд, выбросы, мониторинг педагогов, выводы и графики (SVG).
 // Все выводы объяснимы: рядом всегда показываются числа, на которых они основаны.
 import * as S from './store.js';
-import { wavg, finalGrade, todayISO, addDays, schoolDaysBack, mean, fmt1, fmt2 } from './calc.js';
+import * as Q from './quarter.js';
+import { wavg, todayISO, addDays, schoolDaysBack, mean, fmt1, fmt2 } from './calc.js';
 
 export const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 export const stdev = a => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((x, v) => x + (v - m) ** 2, 0) / (a.length - 1)); };
@@ -27,7 +28,7 @@ export function scope({ cls = null } = {}) {
   const students = st.students.filter(s => !cls || s.cls === cls);
   const finals = [];                         // итоговые оценки ученик×предмет
   const perStudent = students.map(s => {
-    const subs = S.SUBJECTS.map(sj => { const gs = S.gradesOf(s.id, sj.id); return gs.length ? { subj: sj.id, avg: wavg(gs), fin: finalGrade(gs), n: gs.length } : null; }).filter(Boolean);
+    const subs = S.SUBJECTS.map(sj => { const gs = S.gradesOfQ(s.id, sj.id); if (!gs.length) return null; const q = Q.evaluate(gs, Q.info()); return { subj: sj.id, avg: wavg(gs), fin: q.prelim, n: gs.length }; }).filter(Boolean);
     subs.forEach(x => finals.push({ sid: s.id, subj: x.subj, fin: x.fin, avg: x.avg }));
     const avg = subs.length ? mean(subs.map(x => x.avg)) : null;
     return { id: s.id, name: s.name, cls: s.cls, avg, subs, att: attendanceRate(s.id), hasTwo: subs.some(x => x.fin === 2) };
