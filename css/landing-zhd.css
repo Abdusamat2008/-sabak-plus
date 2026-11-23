@@ -1,0 +1,73 @@
+/* SABAK+ 0.15 «Жаңы дем» — главная страница в спокойном светлом стиле. Подключается ПОСЛЕ landing.css и только переопределяет цвета. */
+:root{--bg:#F3F5F9;--fg:#1B2740;--mut:#5C6A82;--blue:#1A5BE0;--blue2:#1A5BE0;--blue3:#1A5BE0;--paper:#FFFFFF;--ink:#1B2740;--card:#FFFFFF;--line:#DDE3EE;
+  --zsh:0 1px 2px rgba(27,39,64,.05),0 8px 24px rgba(27,39,64,.07);--head:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--fg)}
+.progress i{background:var(--blue)}
+:focus-visible{outline-color:rgba(26,91,224,.5)}
+/* шапка */
+.nav{background:rgba(255,255,255,.0)}.nav.s{background:rgba(255,255,255,.92);border-color:var(--line);box-shadow:0 1px 0 rgba(27,39,64,.04)}
+.nav nav{color:var(--mut)}.nav nav a{opacity:1}.nav nav a:hover{color:var(--fg)}
+.logo{font:700 1.4rem/1 var(--head);letter-spacing:-.01em;color:var(--fg);display:inline-flex;align-items:center;gap:8px}.logo b{color:var(--blue)}.logo img{width:30px;height:30px;display:block;flex:none}
+.navbtns{display:flex;gap:8px;align-items:center}
+.pill{background:var(--blue);color:#fff;box-shadow:none}.pill:hover{background:#1649B8;transform:none}
+.pill.alt{background:#fff;color:var(--blue);border:1px solid var(--line)}.pill.alt:hover{background:#E9F0FF}
+.burger{background:#fff;border-color:var(--line)}.burger i{background:var(--fg)!important}
+/* типографика: без заглавных, без радужного градиента */
+.eyebrow{font:700 .9rem var(--head);letter-spacing:0;text-transform:none;color:var(--blue)}
+.mega,.h2{letter-spacing:-.03em;font-weight:700}
+.grad{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--blue);animation:none}
+.lead{color:var(--mut)}.lead.dark{color:var(--mut)}.micro,.muted{color:var(--mut)}.light .muted{color:var(--mut)}
+/* кнопки */
+.btn{font-weight:600}.btn.primary{background:var(--blue);box-shadow:0 1px 2px rgba(26,91,224,.3),0 8px 20px rgba(26,91,224,.18)}
+.btn.primary:hover{background:#1649B8;transform:none;box-shadow:0 2px 4px rgba(26,91,224,.3),0 12px 28px rgba(26,91,224,.22)}
+.btn.ghost{color:var(--blue)}.btn.line{border:1px solid #C4CDE0;color:var(--fg);background:#fff}.btn.line:hover{background:#E9F0FF}
+.btn.alt{background:#fff;color:var(--blue);border:1px solid #BFD0F7}.btn.alt:hover{background:#E9F0FF}
+/* секции: светлые, чередуются белым и серо-голубым */
+.hero{background:linear-gradient(180deg,#EAF0FF 0%,var(--bg) 100%)}
+.statement,.finale,.story,.bento-s,.a11y,.trust{background:var(--bg)}
+.statement p,.finale p{color:var(--fg)}
+.story-sticky{background:linear-gradient(var(--bg) 80%,transparent)}.story-glow{background:radial-gradient(circle,#1a5be033,transparent 65%)}
+.roles{background:#fff}.light,.stats,.try,.faq{background:#fff;color:var(--ink)}.stats{background:var(--bg)}
+.scrollhint{border-color:#9AA7BF}
+.sdg{background:#E9F0FF;border-color:#C9D8F8;color:var(--fg)}
+/* карточки */
+.stat,.calc-l,.tile,.node,.rolebox{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--zsh);color:var(--fg)}
+.stat:hover,.tile:hover{transform:none}
+.bars,.calc-r{background:linear-gradient(135deg,#2A4378,#33528F);color:#fff;border-radius:16px;box-shadow:var(--zsh)}
+.bar i{background:#ffffff2b}
+.tabs{background:#E9EEF7}.tabs button{color:var(--mut)}.tabs button[aria-selected=true]{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(27,39,64,.12)}
+.seg button.on{background:var(--blue)}.chips .c.t::after{background:var(--blue)}
+.themebtns button{background:#fff;color:var(--fg);border-color:var(--line)}.themebtns button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.line{background:var(--line)}
+details{border-bottom:1px solid var(--line)}
+/* плавающие подсказки у телефона */
+.float{background:rgba(255,255,255,.92);color:var(--fg);border-color:var(--line);box-shadow:var(--zsh)}.float small{color:var(--mut)}
+/* телефон: рамка остаётся тёмной, внутри — спокойный вид приложения */
+.bezel{box-shadow:0 0 0 2px #2a2a2e,0 0 0 4px #1B2740,0 30px 60px rgba(27,39,64,.25),inset 0 0 0 2px #1d1d20}
+.screens{background:#F3F5F9;color:#1B2740}
+.scr .card{border:1px solid #DDE3EE;box-shadow:0 1px 2px rgba(27,39,64,.06),0 4px 12px rgba(27,39,64,.06);border-radius:12px}
+.scr .card.blue{background:#1A5BE0;border-color:#1A5BE0;box-shadow:0 4px 12px rgba(26,91,224,.25)}
+.scr .toast{background:#26385F}
+/* финал и подвал */
+.cta-end{background:linear-gradient(135deg,#26385F,#33528F);color:#fff}.cta-end .grad{color:#BBD0FA}.cta-end .micro{color:#C9D5EE}
+.cta-end .btn.primary{background:#fff;color:var(--blue);box-shadow:none}.cta-end .btn.primary:hover{background:#E9F0FF}
+.cta-end .btn.line{background:transparent;color:#fff;border-color:#ffffff66}.cta-end .btn.line:hover{background:#ffffff1f}
+.cta-end .btn.alt{background:transparent;color:#fff;border-color:#ffffff66}.cta-end .btn.alt:hover{background:#ffffff1f}
+.foot{background:#fff;border-top:1px solid var(--line);color:var(--mut)}.foot .logo{color:var(--fg)}.foot a{color:var(--blue)}
+@media(max-width:760px){.navbtns{gap:6px}.pill{padding:8px 12px;font-size:.8rem}}
+/* текст, который в тёмной версии был светлым */
+.step p:last-child,.rp li,.tile p,.node p,.checks li,.stat p,.sdg span,details p{color:var(--mut)}
+.step h2,.statement .big,.statement p{color:var(--fg)}
+.checks li{background:#fff;border-color:var(--line)}
+.calc-r small,.calc-r p{color:#C9D5EE}
+.seg{background:#E9EEF7}
+.tile:hover{transform:none;border-color:#BFD0F7}
+.logo b{margin-left:0}.logo{gap:8px}
+.foot .logo{font-size:1.5rem;color:var(--fg)}
+.demo-card{border-radius:16px}
+/* старый баг: у кнопки .btn.line срабатывало правило линии из блока «Закрытая школа» (position:absolute) */
+.btn.line{position:static;left:auto;right:auto;top:auto;height:auto}
+.logo{gap:0}.logo img{margin-right:8px}
+@media(max-width:760px){.nav nav{background:rgba(255,255,255,.98);border:1px solid var(--line);box-shadow:0 12px 40px rgba(27,39,64,.15)}.nav nav a:active{background:#E9F0FF}}
+@media(max-width:430px){.logo{font-size:1.1rem}.logo img{width:26px;height:26px;margin-right:6px}.pill{padding:7px 10px;font-size:.76rem}.burger{width:38px;height:38px}.nav{gap:6px}}
+.nav nav a.menu-cta{color:#fff}
