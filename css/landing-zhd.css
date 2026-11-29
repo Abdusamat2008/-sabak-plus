@@ -71,3 +71,11 @@ details{border-bottom:1px solid var(--line)}
 @media(max-width:760px){.nav nav{background:rgba(255,255,255,.98);border:1px solid var(--line);box-shadow:0 12px 40px rgba(27,39,64,.15)}.nav nav a:active{background:#E9F0FF}}
 @media(max-width:430px){.logo{font-size:1.1rem}.logo img{width:26px;height:26px;margin-right:6px}.pill{padding:7px 10px;font-size:.76rem}.burger{width:38px;height:38px}.nav{gap:6px}}
 .nav nav a.menu-cta{color:#fff}
+/* телефон: на узких экранах большой телефон перекрывал текст — в блоке «Как это работает» его нет, шаги идут карточками */
+@media(max-width:860px){
+ .story{display:block;background:var(--bg);padding:0 16px}
+ .story-sticky{display:none}
+ .story-steps{padding:8px 0 24px;display:grid;gap:12px}
+ .step{min-height:0;max-width:none;opacity:1!important;transform:none!important;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--zsh);padding:20px 18px;justify-content:flex-start}
+ .step .h2{font-size:1.5rem;margin:4px 0 8px}.step p:last-child{font-size:1rem}
+}
