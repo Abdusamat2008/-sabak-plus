@@ -1,0 +1,35 @@
+/* Жаңы дем 2.0: проверка удостоверений, сканер, привязка ребёнка, выдача ключей */
+.vf-tools h3,.acc-card b{margin:0 0 6px}
+.vf-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.vf-row .fld{flex:1 1 260px;margin:0}
+.vf-row .btn{min-height:44px}
+.vf-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.vf-list a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--zline,#d7deea);border-radius:12px;text-decoration:none;color:inherit;min-height:48px;flex-wrap:wrap}
+.vf-list a:hover,.vf-list a:focus-visible{border-color:var(--blue,#1A5BE0);background:var(--ztint,#EAF0FC)}
+.vf-list small{color:var(--muted,#5C6A82)}
+.vf-res{display:flex;gap:16px;align-items:flex-start;margin-bottom:16px;border-width:2px}
+.vf-res.good{border-color:#2F8F5B;background:color-mix(in srgb,#2F8F5B 8%,var(--card,#fff))}
+.vf-res.bad{border-color:#C0392B;background:color-mix(in srgb,#C0392B 7%,var(--card,#fff))}
+.vf-res.info{border-color:var(--blue,#1A5BE0)}
+.vf-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;color:#fff;background:var(--blue,#1A5BE0)}
+.vf-res.good .vf-ic{background:#2F8F5B}.vf-res.bad .vf-ic{background:#C0392B}
+.vf-body{min-width:0;flex:1}
+.vf-who{display:flex;gap:16px;margin-top:12px;align-items:flex-start;flex-wrap:wrap}
+.vf-photo{width:96px;height:128px;object-fit:cover;border-radius:10px;border:1px solid var(--zline,#d7deea)}
+.vf-who dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;min-width:0}
+.vf-who dt{color:var(--muted,#5C6A82);font-size:.85em}
+.vf-who dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.qr-scan{position:fixed;inset:0;z-index:1000;background:rgba(10,16,30,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.qr-box{position:relative;width:min(92vw,420px);aspect-ratio:1;border-radius:20px;overflow:hidden;background:#000}
+.qr-box video{width:100%;height:100%;object-fit:cover}
+.qr-frame{position:absolute;inset:14%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.qr-hint{color:#fff;margin:0;text-align:center}
+.kids{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.kids .tag.add{border-style:dashed}
+.kid-link{margin-bottom:16px}
+.acc-card{margin-bottom:16px}
+.acc-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.acc-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;padding:12px 0;border-top:1px solid var(--zline,#d7deea)}
+.acc-row small{display:block;color:var(--muted,#5C6A82)}
+.acc-code{display:block;font-family:ui-monospace,Consolas,monospace;font-size:1.25em;letter-spacing:.04em;margin:2px 0;overflow-wrap:anywhere}
+@media (max-width:560px){.vf-res{flex-direction:column}.vf-row .btn{width:100%}.acc-row .btns{width:100%}.acc-row .btn{flex:1}}
