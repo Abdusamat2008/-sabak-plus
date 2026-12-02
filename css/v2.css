@@ -33,3 +33,20 @@
 .acc-row small{display:block;color:var(--muted,#5C6A82)}
 .acc-code{display:block;font-family:ui-monospace,Consolas,monospace;font-size:1.25em;letter-spacing:.04em;margin:2px 0;overflow-wrap:anywhere}
 @media (max-width:560px){.vf-res{flex-direction:column}.vf-row .btn{width:100%}.acc-row .btns{width:100%}.acc-row .btn{flex:1}}
+
+/* ---- Трафик: карта Кыргызстана ---- */
+.kgmap{width:100%;height:auto;display:block;background:var(--card);border:2px solid var(--ink)}
+.kgmap .land{fill:#dfe6f8;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.kgmap .kgref circle{fill:var(--muted);r:3.5px}.kgmap .kgref text{font:600 15px var(--body);fill:var(--muted)}
+.kgmap .kgdot{cursor:default;outline:none}
+.kgmap .kgdot .halo{fill:var(--blue);opacity:.28}.kgmap .kgdot .core{fill:var(--blue);stroke:#fff;stroke-width:1.5}
+.kgmap .kgdot:hover .halo,.kgmap .kgdot:focus-visible .halo{opacity:.5}
+.kgmap .kgdot:focus-visible .core{stroke:var(--ink);stroke-width:2.5}
+.kgmap .kgdot.live .core{fill:var(--g2)}.kgmap .kgdot.live .halo{fill:var(--g2)}
+@media (prefers-reduced-motion:no-preference){.kgmap .kgdot.live .halo{transform-box:fill-box;transform-origin:center;animation:kgpulse 2.2s ease-out infinite}}
+@keyframes kgpulse{0%{transform:scale(.6);opacity:.55}100%{transform:scale(1.5);opacity:0}}
+.trgrid{align-items:start}
+@media (max-width:760px){.kgmap .kgref text{font-size:20px}}
+.vf-par{margin-top:14px;border-top:2px solid var(--ink);padding-top:10px}.vf-par ul{list-style:none;margin:6px 0;padding:0;display:grid;gap:8px}.vf-par li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vf-in{color:var(--g4)}.vf-late{color:#9a6a00}.vf-out{color:var(--g2)}
+.pf-dev{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.pf-dev li{border-top:1px solid var(--line);padding-top:8px}.pf-dev small{display:block}
