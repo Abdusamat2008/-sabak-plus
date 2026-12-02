@@ -31,14 +31,8 @@ await pg.click('[data-act=photo-again]'); await pg.setInputFiles('[data-photo]:n
 await pg.click('[data-act=photo-save]'); await pg.waitForSelector('.modal',{state:'detached'});
 chk(await pg.evaluate(()=>window.__sabak.S.student('s1').photo&&window.__sabak.S.student('s1').photo.ok),'photo saved in state');
 chk(!(await pg.$('.banner.warn [data-act=photo-open]')),'banner gone after photo');
-// --- parent dossier edit
-await pg.click('.nbtn[data-g=kid]'); await pg.click('.npop a[href="#/parent/dossier"]'); await pg.waitForSelector('.dos-head');
-chk((await pg.$eval('.acc',e=>e.innerText)).includes('Можно редактировать'),'parent can edit dossier');
-await pg.fill('#dos-char','Тестовая характеристика'); await pg.click('[data-act=dos-save-char]');
-await pg.selectOption('[data-doc=med_063][data-f=status]','have');
-await pg.waitForTimeout(200);
-chk(await pg.evaluate(()=>window.__sabak.S.state().dossier.s1.characteristic==='Тестовая характеристика'&&window.__sabak.S.state().docs.s1.med_063.status==='have'),'dossier saved');
-await pg.screenshot({path:'tests/out/42_dossier_parent.png',fullPage:true});
+// --- 2.0: у родителя нет «Дела»: ссылка на дело закрыта, но классный руководитель и школа его по-прежнему видят
+await pg.evaluate(()=>location.hash='#/dossier/s1'); await pg.waitForTimeout(300); chk(await pg.evaluate(()=>location.hash)==='#/parent','parent has no dossier in 2.0');
 // --- student: no access
 await login('student'); await pg.evaluate(()=>location.hash='#/dossier/s1'); await pg.waitForSelector('.lock'); chk((await pg.$eval('.lock',e=>e.innerText)).includes('Нет доступа'),'student no dossier access');
 // --- admin: read-only dossier

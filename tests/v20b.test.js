@@ -1,0 +1,23 @@
+// 2.0: суперадмин видит людей школы, меняет роль, приглашает; директор не видит панель.
+const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log((c?'OK  ':'FAIL ')+m);if(!c)fails++};
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
+await p.goto('http://localhost:8765/app.html?demo=1');await p.waitForTimeout(900);
+await p.evaluate(()=>__sabak.S.login('super'));await p.waitForTimeout(700);
+await p.evaluate(()=>{location.hash='#/super/schools'});await p.waitForTimeout(500);
+const href=await p.$eval('a.sch',a=>a.getAttribute('href'));
+await p.evaluate(h=>{location.hash=h+'/people'},href);await p.waitForSelector('select[data-sup=pp-role]',{timeout:5000});await p.waitForTimeout(500);
+ok((await p.$$('.row.ppl')).length>=2,'на странице школы виден список людей');
+await p.selectOption('select[data-sup=pp-role]','student');await p.waitForTimeout(500);
+ok((await p.textContent('main')).includes('Ученики ('),'фильтр «Ученик» показывает учеников');
+await p.click('[data-act=sup-invite][data-role=teacher]');await p.waitForTimeout(400);
+ok((await p.textContent('main')).includes('Ключ приглашения'),'суперадмин создал приглашение учителя');
+await p.selectOption('select[data-sup=pp-role]','teacher');await p.waitForTimeout(400);
+const sel=await p.$('select[data-sup=user-role]');
+ok(!!sel,'у сотрудников есть выбор роли');
+await p.evaluate(()=>{location.hash='#/super/audit'});await p.waitForTimeout(600);
+ok(/Создано приглашение сотрудника/.test(await p.textContent('main')),'действие записано в журнал');
+await p.evaluate(()=>__sabak.S.login('admin'));await p.waitForTimeout(500);
+await p.evaluate(()=>{location.hash='#/super/schools'});await p.waitForTimeout(400);
+ok(await p.evaluate(()=>location.hash)!=='#/super/schools','директор не открывает панель суперадмина');
+ok(errs.length===0,'нет ошибок JS '+errs.join(';'));
+console.log(fails?'FAILS':'ALL OK');await b.close();process.exit(fails?1:0)})();

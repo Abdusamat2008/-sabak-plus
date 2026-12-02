@@ -1,9 +1,9 @@
-// Проверка всех 16 глав хроники: загрузка, ошибки, горизонтальный скролл на 3 ширинах, режим без анимаций, KY, ссылки prev/next, внешние запросы, технические слова.
+// Проверка всех 17 глав хроники: загрузка, ошибки, горизонтальный скролл на 3 ширинах, режим без анимаций, KY, ссылки prev/next, внешние запросы, технические слова.
 const {chromium}=require('playwright');const fs=require('fs');let fails=0;const ok=(c,m)=>{console.log((c?'OK  ':'FAIL ')+m);if(!c)fails++};
 const src=fs.readFileSync(__dirname+'/../js/chron/chapters.js','utf8');
 const CH=[...src.matchAll(/slug: '([^']+)', ver: '([^']+)', name: '([^']+)', date: '([^']+)'/g)].map(m=>({slug:m[1],ver:m[2],name:m[3],date:m[4]}));
 const BAD=/\b(PWA|RLS|SQL|JWT|schema_v\d+|service_role|anon key|Supabase|robots\.txt|sitemap\.xml|localStorage|API|JSON-LD|Open Graph|CSS|npm)\b/;
-(async()=>{ok(CH.length===16,'в chapters.js 16 глав ('+CH.length+')');const b=await chromium.launch();const base='http://localhost:8765';
+(async()=>{ok(CH.length===17,'в chapters.js 17 глав ('+CH.length+')');const b=await chromium.launch();const base='http://localhost:8765';
 for(const [i,c] of CH.entries()){const file=__dirname+'/../updates/'+c.slug+'.html';ok(fs.existsSync(file)&&fs.existsSync(__dirname+'/../css/chron/'+c.slug+'.css')&&fs.existsSync(__dirname+'/../js/chron/'+c.slug+'.js'),c.slug+': три файла на месте');
  const html=fs.readFileSync(file,'utf8');ok(html.includes('<title>')&&html.includes(c.ver)&&html.includes(c.name.slice(0,3)),c.slug+': заголовок содержит версию и название');
  const vis=html.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<style[\s\S]*?<\/style>/g,'').replace(/<[^>]+>/g,' ');ok(!BAD.test(vis),c.slug+': нет технических слов в тексте '+(vis.match(BAD)||[''])[0]);

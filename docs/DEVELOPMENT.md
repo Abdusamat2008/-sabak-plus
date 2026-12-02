@@ -133,3 +133,11 @@ Supabase → SQL Editor → вставить **весь** файл `supabase/sch
 - **Четвертная оценка.** `js/quarter.js`: порог = от 3 до 9 баллов, `ceil(учебных дней в четверти / 7)`; контрольная = 2 балла. Пока баллов меньше порога, итог «предварительный». Константы `PACE_DAYS`, `MIN_POINTS`, `MAX_POINTS` — выбор разработчика, не из приказа министерства. Те же числа считает `public._q_need` и `_quarter_archive_do` в `schema_v12.sql`: меняете в одном месте — меняйте в другом. Оценки текущей четверти: `store.gradesOfQ`.
 - **Причины оценок.** `calc.js` → `REASONS` (добавлены `late`, `skipped`, `phone`, `no_uniform`). Для «2» причина обязательна, для «3» по желанию (`store.addGrade`, окно в `app.js`, ограничение `grades_reason_chk` на сервере).
 - **Тесты.** `node tests/quarter.test.mjs` (расчёт), `node tests/v15.test.js` (причины, стиль по умолчанию).
+
+
+## Версия 2.0 «Жаңы дем 2.0»
+- **schema_v13.sql** (после v12): `students.public_id`, таблица `student_qr` (секрет QR, через API недоступна), `id_verify_log`; функции `id_card` (+номер и токен QR), `verify_id`, `search_students`, `staff_student_card`, `qr_rotate`, `link_child`, `student_access`, а для суперадмина `super_school_people`, `super_school_classes`, `super_user_role`, `super_user_recover`, `super_invite`. Тесты: `supabase/tests_v13.sql`, прогон `scripts/sqlcheck.sh supabase/tests_v13.sql` (нужен локальный Postgres 16).
+- QR несёт ссылку `/#/v/<номер>.<подпись>`; подпись = первые 20 hex sha256(номер:секрет). Персональных данных в коде нет. Проверка только для сотрудников той же школы, не больше 120 проверок за 10 минут, каждая пишется в `id_verify_log`.
+- Клиент: `js/qr.js` (генератор и сканер, `vendor/qrcode-generator.js` MIT, `vendor/jsqr.js` Apache-2.0), `js/verify.js`, `js/kids.js`, `js/access.js`, `js/dir.js`, `js/v2data.js` (вызовы сервера и демо-заглушки).
+- Родитель: меню из 4 разделов (расписание, домашние задания, предметы, табель); «Дело», удостоверение, Алтын и новости ему закрыты (данные не удалены).
+- Тесты: `tests/v20.test.js`, `v20b.test.js`, `v20c.test.js`.

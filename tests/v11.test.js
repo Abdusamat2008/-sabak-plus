@@ -69,7 +69,7 @@ const [d2]=await Promise.all([p.waitForEvent('download',{timeout:8000}).catch(()
 ok(!!d2&&/\.png$/.test(d2.suggestedFilename()),'PNG скачался: '+(d2&&d2.suggestedFilename()));
 await p.screenshot({path:'tests/out/v11-id.png'});
 await go('#/student/calendar');await p.screenshot({path:'tests/out/v11-cal.png'});
-await as('parent');await go('#/parent/id');ok(await p.locator('.idc-card svg').count()===1,'родитель видит удостоверение');
+await as('parent');await go('#/parent/id');ok(await p.locator('.idc-card svg').count()===0,'в 2.0 родителю удостоверение не показывается (только 4 раздела)');
 // каникулы в журнале
 await as('teacher');await go('#/teacher');
 ok(await p.locator('input[data-gtopic]').count()===1,'журнал: поле темы урока');
