@@ -61,6 +61,25 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } cat
 export function resetDemo() { mem = null; try { localStorage.removeItem(KEY); } catch {} }
 const logd = (school, action, details = {}) => { const d = D(); d.audit.unshift({ at: new Date().toISOString(), action, school: school ? school.name : null, school_id: school ? school.id : null, who: 'Технический администратор', details }); save(); };
 
+
+// Демо «Трафика»: правдоподобные места, устройства и часы. В live это считает super_traffic из schema_v14.sql.
+function demoTraffic(days) {
+  const R = rng(4242 + days), W = [['Бишкек', 42.87, 74.59, 'Bishkek', 40], ['Ош', 40.53, 72.80, 'Osh', 17], ['Джалал-Абад', 40.93, 72.98, 'Jalal-Abad', 8], ['Каракол', 42.49, 78.39, 'Issyk-Kul', 7], ['Нарын', 41.43, 76.0, 'Naryn', 4], ['Талас', 42.52, 72.24, 'Talas', 4], ['Токмок', 42.84, 75.30, 'Chuy', 5], ['Кара-Балта', 42.81, 73.85, 'Chuy', 3], ['Баткен', 40.06, 70.82, 'Batken', 2], ['Чолпон-Ата', 42.65, 77.08, 'Issyk-Kul', 3]];
+  const total = Math.round(days * 90 + 60 * Math.sqrt(days)), wsum = W.reduce((a, b) => a + b[4], 0);
+  const places = W.map(w => { const ev = Math.max(1, Math.round(total * w[4] / (wsum + 4))); return { city: w[0], region: w[3], country: 'KG', lat: w[1], lon: w[2], events: ev, devices: Math.max(1, Math.round(ev * (.35 + R() * .15))), last: new Date(Date.now() - Math.floor(R() * 5 * 3600e3)).toISOString() }; });
+  places.push({ city: 'Москва', region: 'MOW', country: 'RU', lat: 55.75, lon: 37.62, events: Math.max(1, Math.round(total * .012)), devices: 2, last: iso(.8) });
+  places.sort((a, b) => b.events - a.events);
+  const events = places.reduce((n, p) => n + p.events, 0), devices = places.reduce((n, p) => n + p.devices, 0), hw = [1, 1, 1, 1, 1, 2, 6, 22, 30, 24, 20, 18, 20, 24, 22, 18, 14, 13, 16, 20, 15, 8, 4, 2];
+  const by_hour = hw.map(v => Math.round(events * v / 330 * (.9 + R() * .2)));
+  const by_day = Array.from({ length: Math.min(days, 30) }, (_, k) => { const d = day(Math.min(days, 30) - 1 - k), wk = new Date(d).getDay(); return [d, Math.round(events / days * ((wk === 0 || wk === 6) ? .35 : 1.1) * (.8 + R() * .4))]; });
+  const kn = [['phone', .62], ['desktop', .3], ['tablet', .08]], os = [['Android 14', 34], ['Windows', 24], ['iOS 17', 18], ['Android 13', 11], ['macOS', 6], ['ChromeOS', 3]], br = [['Chrome 120', 52], ['Safari 17', 20], ['Edge 120', 10], ['Samsung Internet 23', 8], ['Firefox 121', 4]];
+  const kinds = {}; kn.forEach(([k, f]) => { kinds[k] = Math.round(devices * f); });
+  const roles = ['teacher', 'parent', 'parent', 'student', 'director', 'deputy'], pls = places.slice(0, 7), sc = ['Школа №12 (демо)', 'Гимназия №5 (демо)', 'Школа-лицей «Алатоо» (демо)'];
+  const recent = Array.from({ length: 14 }, (_, k) => { const p = pls[Math.floor(R() * pls.length)], o = os[Math.floor(R() * 4)][0], b = br[Math.floor(R() * 4)][0];
+    return { at: new Date(Date.now() - (k * 17 + Math.floor(R() * 12)) * 60e3).toISOString(), role: roles[k % roles.length], school: sc[k % 3], kind: o.startsWith('Android') || o.startsWith('iOS') ? 'phone' : 'desktop', os: o, browser: b, city: p.city, country: p.country, is_new: k % 6 === 2 }; });
+  return { ok: true, days, totals: { events, devices, new_devices: Math.round(devices * .22), in_kg: places.filter(p => p.country === 'KG').reduce((n, p) => n + p.events, 0), abroad: places.filter(p => p.country !== 'KG').reduce((n, p) => n + p.events, 0) }, places, by_hour, by_day, kinds, os, browsers: br, recent };
+}
+
 // ---------- единая точка вызова ----------
 export async function call(name, args = {}) {
   if (live()) { const r = await API.rpc(name, args); return r; }
@@ -100,6 +119,7 @@ export async function call(name, args = {}) {
     case 'super_issue_key': { const k = 'SABAK-' + [0, 1, 2].map(() => Math.random().toString(36).slice(2, 6).toUpperCase()).join('-'); d.keys.unshift({ id: nid(), note: args.p_note || '', created: new Date().toISOString(), used: null, school: null, key: k }); logd(null, 'super.key_issued', { note: args.p_note }); save(); return { ok: true, key: k }; }
     case 'super_keys': return { ok: true, keys: d.keys };
     case 'super_key_revoke': d.keys = d.keys.filter(k => k.id !== args.p_id || k.used); save(); return { ok: true };
+    case 'super_traffic': return demoTraffic(Math.max(1, Math.min(90, args.p_days || 7)));
     case 'super_audit': { const rows = [...d.audit, ...d.schools.flatMap(s => s.audit.map(a => ({ ...a, school: s.name, school_id: s.id })))].filter(a => (!args.p_school || a.school_id === args.p_school) && (!args.p_action || a.action.startsWith(args.p_action))).sort((a, b) => b.at.localeCompare(a.at)); return { ok: true, rows: rows.slice(0, args.p_limit || 100) }; }
     case 'super_system': return { ok: true, db_mb: 38.4, tables: { grades: d.schools.reduce((n, s) => n + s.stats.grades, 0), attendance: 84210, students: d.schools.reduce((n, s) => n + s.stats.students, 0), profiles: 2310, notifications: 5120, audit_log: 1840, invites: 960, invite_attempts: 412, archive_years: 4, support_tickets: d.tickets.length }, failed_codes_24h: 7, locked_now: 0, cleanable: { attempts: 305, invites: 41, notifs: 1200 } };
     case 'super_cleanup': logd(null, 'super.cleanup'); return { ok: true, attempts: 305, invites: 41, notifs: 1200 };

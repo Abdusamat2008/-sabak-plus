@@ -14,6 +14,13 @@ export const demoKeys = s => ({ student: s.code ? String(s.code) : code4(s.id, '
 
 const isStaff = () => { const u = sess(); return u.role === 'teacher' || u.role === 'admin' || u.role === 'super'; };
 const findByToken = tk => S.state().students.find(s => demoToken(s) === tk);
+
+/** Демо-версия «служебных» данных для страницы по QR: посещаемость сегодня, куратор, родитель */
+function extra(s) {
+  const st = S.state(), today = new Date().toISOString().slice(0, 10), c = st.classes.find(x => x.name === s.cls) || {}, hr = (st.staff || []).find(x => x.id === c.homeroom);
+  const par = (st.parents || []).filter(p => p.child === s.id || (p.children || []).includes(s.id));
+  return { homeroom: hr ? hr.name : null, today: (st.att && st.att[today] && st.att[today][s.id]) || null, parents: (par.length ? par : [{ name: 'Родитель ученика', phone: '+996 700 000 000' }]).slice(0, 3).map(p => ({ name: p.name, phone: p.phone || '+996 700 000 000', relation: p.relation || null })) };
+}
 const DEMO = {
   verify_id: a => {
     if (!isStaff()) return err('forbidden');
@@ -22,7 +29,7 @@ const DEMO = {
     const s = findByToken(tk);
     if (!s) return err(S.state().students.some(x => demoNumber(x) === tk.split('.')[0]) ? 'forged' : 'not_found');
     const c = S.state().classes.find(x => x.name === s.cls) || {};
-    return { ok: true, valid: true, student: { id: s.id, name: s.name, class: s.cls, number: demoNumber(s), photo_path: null, active: !!s.accId || true }, school: { name: S.state().school.name.replace(' (демо)', ''), city: S.state().school.city }, grade: c.grade };
+    return { ok: true, valid: true, student: { id: s.id, name: s.name, class: s.cls, number: demoNumber(s), photo_path: null, active: !!s.accId || true }, school: { name: S.state().school.name.replace(' (демо)', ''), city: S.state().school.city }, grade: c.grade, extra: extra(s) };
   },
   search_students: a => {
     if (!isStaff()) return err('forbidden');
@@ -33,7 +40,7 @@ const DEMO = {
     if (!isStaff()) return err('forbidden');
     const s = S.state().students.find(x => x.id === a.p_sid); if (!s) return err('forbidden');
     const c = S.state().classes.find(x => x.name === s.cls) || {}, hr = S.state().staff.find(x => x.id === c.homeroom);
-    return { ok: true, student: { id: s.id, name: s.name, class: s.cls, number: demoNumber(s), photo_path: null, active: true }, school: { name: S.state().school.name.replace(' (демо)', ''), city: S.state().school.city }, homeroom: hr ? hr.name : null };
+    return { ok: true, student: { id: s.id, name: s.name, class: s.cls, number: demoNumber(s), photo_path: null, active: true }, school: { name: S.state().school.name.replace(' (демо)', ''), city: S.state().school.city }, homeroom: hr ? hr.name : null, extra: extra(s) };
   },
   student_access: a => {
     if (sess().role !== 'teacher' && sess().role !== 'admin') return err('forbidden');

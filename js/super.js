@@ -3,6 +3,7 @@ import * as S from './store.js';
 import * as D from './superdata.js';
 import * as Archive from './archive.js';
 import * as API from './api.js';
+import * as Kg from './kgmap.js';
 import { esc, ui, head, toast, plural, downloadBlob, copyText } from './common.js';
 
 const rerender = () => window.__render && window.__render();
@@ -16,7 +17,7 @@ function load(key, fn) {
   return 'loading';
 }
 const wait = r => r === 'loading' ? '<div class="card"><p class="muted" role="status">Загружаем…</p></div>' : (r && r.err) ? `<div class="card"><p>⚠️ ${esc(r.err)}</p></div>` : null;
-const X = () => (ui.sup = ui.sup || { q: '', st: 'all', sort: 'new', tab: 'tickets', city: '', key: null, uq: '', pp: { role: '', q: '' }, aud: { school: '', action: '' } });
+const X = () => (ui.sup = ui.sup || { q: '', st: 'all', sort: 'new', tab: 'tickets', city: '', key: null, uq: '', pp: { role: '', q: '' }, aud: { school: '', action: '' }, tr: { days: 7 } });
 const need = r => { if (!r || !r.ok) throw new Error(({ forbidden: 'Нет доступа', not_found: 'Не найдено', empty: 'Заполните поля', bad_name: 'Слишком короткое название', not_allowed: 'Для этого пользователя действие недоступно', last_director: 'Нельзя снять последнего директора школы', no_email: 'У пользователя нет почты', bad_role: 'Недопустимая роль' })[r && r.error] || (r && r.error) || 'Ошибка'); return r; };
 
 // ---------- форматирование ----------
@@ -39,7 +40,7 @@ function bars(series, h = 70) {
 }
 const hbar = (label, v, max, extra = '') => `<div class="hb"><span>${esc(label)}</span><i><u style="width:${max ? Math.max(2, Math.round(v / max * 100)) : 0}%"></u></i><em>${extra || num(v)}</em></div>`;
 const contacts = p => `<div class="cbtns">${p && p.phone ? `<a class="btn sm wa" href="${wa(p.phone)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">Позвонить</a>` : ''}${p && p.email ? `<a class="btn sm" href="mailto:${esc(p.email)}">Email</a>` : ''}</div>`;
-export const TABS = [['super', 'Обзор'], ['super/schools', 'Школы'], ['super/directors', 'Директора'], ['super/inbox', 'Входящие'], ['super/keys', 'Ключи'], ['super/broadcast', 'Рассылка'], ['super/users', 'Люди'], ['super/audit', 'Журнал'], ['super/system', 'Система']];
+export const TABS = [['super', 'Обзор'], ['super/schools', 'Школы'], ['super/directors', 'Директора'], ['super/inbox', 'Входящие'], ['super/keys', 'Ключи'], ['super/broadcast', 'Рассылка'], ['super/users', 'Люди'], ['super/traffic', 'Трафик'], ['super/audit', 'Журнал'], ['super/system', 'Система']];
 const tabs = cur => `<nav class="subtabs" aria-label="Разделы">${TABS.map(([h, n]) => `<a href="#/${h}" class="${cur === h ? 'on' : ''}">${n}</a>`).join('')}</nav>`;
 
 // ---------- данные ----------
@@ -59,6 +60,7 @@ export function page(parts) {
   if (a === 'keys') return keysPage();
   if (a === 'broadcast') return broadcastPage();
   if (a === 'users') return usersPage();
+  if (a === 'traffic') return trafficPage();
   if (a === 'audit') return auditPage();
   if (a === 'system') return systemPage();
   return dashboardPage();
@@ -249,6 +251,42 @@ function usersPage() {
 }
 
 const auditRows = (rows, withSchool = true) => rows.length ? `<div class="dtable">${rows.map(a => `<div class="row"><div><b>${esc(actName(a.action))}</b>${withSchool && a.school ? ` · <a href="#/super/s/${a.school_id || ''}">${esc(a.school)}</a>` : ''}<small class="muted">${dt(a.at)} · ${esc(a.who || 'система')}${a.details && Object.keys(a.details).length ? ' · ' + esc(Object.entries(a.details).map(([k, v]) => `${k}: ${v}`).join(', ')) : ''}</small></div></div>`).join('')}</div>` : '<p class="muted">Записей нет.</p>';
+// ---------- Трафик: устройства, места, время ----------
+const KIND = { phone: 'Телефон', tablet: 'Планшет', desktop: 'Компьютер', other: 'Другое' };
+function kgMap(places) {
+  const inKg = places.filter(p => p.lat != null && p.lon != null && Kg.inKG(p.lat, p.lon));
+  const max = Math.max(1, ...inKg.map(p => p.events));
+  const refs = Kg.CITIES.map(([n, la, lo]) => { const [x, y] = Kg.project(la, lo); return `<g class="kgref"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2"/><text x="${(x + 6).toFixed(1)}" y="${(y + 3).toFixed(1)}">${esc(n)}</text></g>`; }).join('');
+  const top = inKg.length ? inKg.reduce((a, b) => (new Date(b.last) > new Date(a.last) ? b : a)) : null;
+  const dots = inKg.map(p => { const [x, y] = Kg.project(p.lat, p.lon), r = 6 + Math.sqrt(p.events / max) * 22;
+    return `<g class="kgdot${p === top ? ' live' : ''}" tabindex="0" role="img" aria-label="${esc(p.city)}: входов ${p.events}, устройств ${p.devices}"><circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/><circle class="core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(4, r * .42).toFixed(1)}"/><title>${esc(p.city)} — входов: ${p.events}, устройств: ${p.devices}, последний: ${dt(p.last)}</title></g>`; }).join('');
+  return `<svg class="kgmap" viewBox="0 0 ${Kg.W} ${Kg.H}" role="group" aria-label="Карта Кыргызстана: откуда заходят в систему"><path class="land" d="${Kg.PATH}"/>${refs}${dots}</svg>`;
+}
+function trafficPage() {
+  const x = X(), days = x.tr.days;
+  const R = load('traffic:' + days, async () => need(await D.call('super_traffic', { p_days: days })));
+  const w = wait(R);
+  const sel = `<label class="fld" style="max-width:220px"><span>Период</span><select data-sup="tr-days">${[[1, 'Сутки'], [7, '7 дней'], [30, '30 дней'], [90, '90 дней']].map(([v, n]) => `<option value="${v}" ${days === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  const hdr = head('Трафик', '', 'Откуда и с каких устройств заходят в SABAK+', `<button class="btn" data-act="sup-refresh-traffic">⟳ Обновить</button>`) + tabs('super/traffic');
+  if (w) return hdr + w;
+  const t = R.totals, maxH = Math.max(1, ...R.by_hour);
+  const abroad = R.places.filter(p => !(p.lat != null && Kg.inKG(p.lat, p.lon)));
+  const placeRows = R.places.length ? R.places.slice(0, 12).map(p => `<div class="row"><div><b>${esc(p.city)}</b><small class="muted">${esc([p.region, p.country].filter(Boolean).join(', ') || '—')} · ${ago(p.last)}</small></div><div class="r"><b>${num(p.events)}</b><small class="muted">входов · ${num(p.devices)} устр.</small></div></div>`).join('') : '<p class="muted">Пока нет данных. Данные появятся, когда пользователи войдут в систему.</p>';
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0) || 1;
+  const kinds = Object.entries(R.kinds).sort((a, b) => b[1] - a[1]);
+  return `${hdr}
+  <div class="card"><div class="frow2">${sel}<p class="muted" style="align-self:end;margin:0">${live() ? '' : '<b>Демонстрационные данные.</b> '}Фиксируются только: тип устройства, ОС, браузер, город и время входа. Адрес IP, имена и почта не хранятся.</p></div></div>
+  <div class="kpis">${kpi('Входов', num(t.events), `за ${R.days} дн.`)}${kpi('Устройств', num(t.devices), 'уникальных')}${kpi('Новых устройств', num(t.new_devices))}${kpi('Из Кыргызстана', num(t.in_kg), t.abroad ? `за рубежом: ${num(t.abroad)}` : 'за рубежом нет')}</div>
+  <div class="grid2 trgrid"><div class="card"><h3>Карта входов</h3>${kgMap(R.places)}<p class="muted small">Круг — город, размер — число входов. Пульсирует последнее место входа. Определение по сети — примерное, до города.</p></div>
+  <div class="card"><h3>Где заходят</h3><div class="dtable">${placeRows}</div>${abroad.length ? `<h4 style="margin-top:14px">Вне карты</h4><p class="muted small">${abroad.map(p => `${esc(p.city)}${p.country ? ' (' + esc(p.country) + ')' : ''}: ${num(p.events)}`).join(' · ')}</p>` : ''}</div></div>
+  <div class="grid2"><div class="card"><h3>В какое время (Бишкек, по часам)</h3><svg class="sbars" viewBox="0 0 100 70" preserveAspectRatio="none" role="img" aria-label="Входы по часам суток">${R.by_hour.map((v, h) => { const bh = Math.round(v / maxH * 62); return `<rect x="${(h * 4.1667 + .6).toFixed(2)}" y="${70 - bh - 6}" width="3" height="${bh}"><title>${h}:00 — ${v}</title></rect>`; }).join('')}</svg><p class="muted small">0 ч — 23 ч. Самые активные часы выше всех.</p></div>
+  <div class="card"><h3>По дням</h3>${R.by_day.length ? bars(R.by_day.map(d => [d[0], d[1]])) : '<p class="muted">Нет данных</p>'}</div></div>
+  <div class="grid3"><div class="card"><h3>Тип устройства</h3>${kinds.length ? kinds.map(([k, v]) => hbar(KIND[k] || k, v, sum(R.kinds), Math.round(v / sum(R.kinds) * 100) + '%')).join('') : '<p class="muted">—</p>'}</div>
+  <div class="card"><h3>Система</h3>${R.os.length ? R.os.map(([k, v]) => hbar(k, v, R.os[0][1])).join('') : '<p class="muted">—</p>'}</div>
+  <div class="card"><h3>Браузер</h3>${R.browsers.length ? R.browsers.map(([k, v]) => hbar(k, v, R.browsers[0][1])).join('') : '<p class="muted">—</p>'}</div></div>
+  <div class="card"><h3>Последние входы</h3>${R.recent.length ? `<div class="dtable">${R.recent.map(e => `<div class="row"><div><b>${esc(KIND[e.kind] || 'Устройство')} · ${esc(e.os || '—')} · ${esc(e.browser || '—')}</b>${e.is_new ? ' ' + pill('новое устройство', 'ok') : ''}<small class="muted">${esc(e.city || 'место неизвестно')}${e.country ? ', ' + esc(e.country) : ''} · ${esc(ROLE[e.role] || e.role || '')}${e.school ? ' · ' + esc(e.school) : ''}</small></div><div class="r"><small class="muted">${dt(e.at)}</small></div></div>`).join('')}</div>` : '<p class="muted">Пока нет входов</p>'}</div>`;
+}
+
 function auditPage() {
   const x = X(), L = schoolsList(), key = `a:${x.aud.school}:${x.aud.action}`;
   const R = load(key, async () => need(await D.call('super_audit', { p_school: x.aud.school || null, p_action: x.aud.action || null, p_limit: 150 })).rows);
@@ -280,6 +318,7 @@ export async function act(name, el) {
   switch (name) {
     case 'sup-filter': x.st = el.dataset.v; rerender(); return true;
     case 'sup-tab': x.tab = el.dataset.v; rerender(); return true;
+    case 'sup-refresh-traffic': fresh('traffic'); rerender(); return true;
     case 'sup-copy': await copyText(el.dataset.v); toast('Скопировано', 'ok'); return true;
     case 'sup-key-hide': x.key = null; rerender(); return true;
     case 'sup-school-status': await guard(async () => { need(await D.call('super_set_school_status', { p_id: el.dataset.id, p_status: el.dataset.to, p_reason: null })); fresh(); toast(el.dataset.to === 'active' ? 'Доступ возвращён' : 'Школа приостановлена', 'ok'); rerender(); }); return true;
@@ -301,7 +340,7 @@ export async function act(name, el) {
 }
 export function onChange(el) {
   const k = el.dataset && el.dataset.sup; if (!k) return false; const x = X();
-  if (k === 'sort') x.sort = el.value; else if (k === 'aud-school') x.aud.school = el.value; else if (k === 'aud-action') x.aud.action = el.value; else if (k === 'pp-role') x.pp.role = el.value;
+  if (k === 'sort') x.sort = el.value; else if (k === 'aud-school') x.aud.school = el.value; else if (k === 'aud-action') x.aud.action = el.value; else if (k === 'pp-role') x.pp.role = el.value; else if (k === 'tr-days') { x.tr.days = +el.value || 7; }
   else if (k === 'user-role') { const id = el.dataset.id, to = el.value; guard(async () => { if (!confirm('Изменить роль пользователя? Права в школе изменятся сразу.')) { fresh('pp'); rerender(); return; } need(await D.call('super_user_role', { p_user: id, p_role: to })); fresh(); toast('Роль изменена, запись добавлена в журнал', 'ok'); rerender(); }); return true; }
   else return false;
   rerender(); return true;

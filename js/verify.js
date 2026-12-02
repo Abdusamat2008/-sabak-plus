@@ -14,10 +14,12 @@ const photo = p => { const src = p ? S.photoSrc({ photo: { ok: true, path: p } }
 function resultCard(r, kind) {
   if (r === 'loading') return '<div class="card vf-res"><p class="muted">Проверяем…</p></div>';
   if (!r.ok) return `<div class="card vf-res bad" role="alert"><div class="vf-ic" aria-hidden="true">✕</div><div><b>${kind === 'card' ? 'Не удалось открыть карточку' : 'Удостоверение не подтверждено'}</b><p>${esc(r.msg || V2.ERR[r.error] || 'Ошибка проверки')}</p></div></div>`;
-  const s = r.student, ok = kind !== 'card';
+  const s = r.student, ok = kind !== 'card', ex = r.extra, hr = r.homeroom || (ex && ex.homeroom);
+  const att = !ex || !ex.today ? '<span class="muted">отметки ещё нет</span>' : ({ p: '<b class="vf-in">в школе</b>', l: '<b class="vf-late">опоздал(а)</b>', n: '<b class="vf-out">отсутствует</b>' }[ex.today] || '—');
   return `<div class="card vf-res ${ok ? 'good' : 'info'}" role="status"><div class="vf-ic" aria-hidden="true">${ok ? '✓' : 'ℹ'}</div>
     <div class="vf-body"><b>${ok ? 'Удостоверение подлинное' : 'Карточка ученика'}</b>${ok ? '' : '<p class="muted">Это данные из школьной базы. Подлинность документа проверяется по QR-коду.</p>'}
-    <div class="vf-who">${photo(s.photo_path) || avatar({ name: s.name }, 72)}<dl><dt>ФИО</dt><dd>${esc(s.name)}</dd><dt>Класс</dt><dd>${esc(s.class || '—')}</dd><dt>Школа</dt><dd>${esc(r.school.name)}${r.school.city ? ', ' + esc(r.school.city) : ''}</dd><dt>Номер</dt><dd><code>${esc(s.number)}</code></dd>${r.year ? `<dt>Учебный год</dt><dd>${esc(r.year)}</dd>` : ''}${r.homeroom ? `<dt>Классный руководитель</dt><dd>${esc(r.homeroom)}</dd>` : ''}</dl></div>
+    <div class="vf-who">${photo(s.photo_path) || avatar({ name: s.name }, 72)}<dl><dt>ФИО</dt><dd>${esc(s.name)}</dd><dt>Класс</dt><dd>${esc(s.class || '—')}</dd><dt>Школа</dt><dd>${esc(r.school.name)}${r.school.city ? ', ' + esc(r.school.city) : ''}</dd><dt>Номер</dt><dd><code>${esc(s.number)}</code></dd>${r.year ? `<dt>Учебный год</dt><dd>${esc(r.year)}</dd>` : ''}${hr ? `<dt>Классный руководитель</dt><dd>${esc(hr)}</dd>` : ''}${ex ? `<dt>Сегодня в школе</dt><dd>${att}</dd>` : ''}</dl></div>
+    ${ex && ex.parents && ex.parents.length ? `<div class="vf-par"><h4>Связаться с родителями</h4><ul>${ex.parents.map(p => `<li><b>${esc(p.name)}</b>${p.relation ? ` <small class="muted">${esc(p.relation)}</small>` : ''}${p.phone ? ` <a class="btn sm" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">${esc(p.phone)}</a>` : ' <small class="muted">телефон не указан</small>'}</li>`).join('')}</ul><p class="muted small">Контакты видны только сотрудникам этой школы. Не передавайте их посторонним.</p></div>` : ''}
     ${ok ? '<p class="muted small">Проверка записана в журнал школы.</p>' : ''}</div></div>`;
 }
 function tools() {

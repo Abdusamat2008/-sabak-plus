@@ -3,9 +3,19 @@ import * as S from './store.js';
 import * as API from './api.js';
 import { esc, ui, head, toast, ROLE_RU } from './common.js';
 import { t } from './i18n.js';
+import * as Dev from './devices.js';
 
 const rerender = () => window.__render && window.__render();
 const X = () => (ui.prof = ui.prof || { busy: false, err: '', ok: false });
+let myDev = null;
+const KIND = { phone: 'Телефон', tablet: 'Планшет', desktop: 'Компьютер', other: 'Устройство' };
+const fmt = v => { try { return new Date(v).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+function devices(live) {
+  if (!live) { const d = Dev.detect(); return `<section class="card"><h3>Мои устройства</h3><ul class="pf-dev"><li><b>${KIND[d.kind]} · ${esc(d.os)} · ${esc(d.browser)}</b><small class="muted">это устройство (демо-режим: ничего не сохраняется)</small></li></ul></section>`; }
+  if (myDev === null) { myDev = 'loading'; API.rpc('my_devices').then(r => { myDev = r && r.ok ? r.items : []; rerender(); }).catch(() => { myDev = []; rerender(); }); }
+  const body = myDev === 'loading' ? '<p class="muted">Загружаем…</p>' : myDev.length ? `<ul class="pf-dev">${myDev.map(d => `<li><b>${esc(KIND[d.kind] || 'Устройство')} · ${esc(d.os || '—')} · ${esc(d.browser || '—')}</b><small class="muted">${esc(d.city || 'место неизвестно')}${d.country ? ', ' + esc(d.country) : ''} · последний вход ${fmt(d.last)} · входов: ${d.visits}</small></li>`).join('')}</ul>` : '<p class="muted">Пока пусто.</p>';
+  return `<section class="card"><h3>Мои устройства</h3><p class="muted">Запоминаются только тип устройства, система, браузер, город и время входа. Если видите незнакомое устройство — смените пароль.</p>${body}</section>`;
+}
 const roleName = u => (u.level ? ROLE_RU[u.level] : t('role_' + u.role));
 
 export function page() {
@@ -30,7 +40,7 @@ export function page() {
     ${row('Профиль создан на почте', mail ? esc(mail) : (live ? '—' : 'демо-режим (почты нет)'))}
     ${u.phone ? row('Телефон', esc(u.phone)) : ''}
     <p class="muted pf-note">Почта привязана к аккаунту и используется для входа и восстановления пароля. Чтобы сменить почту, обратитесь к администрации школы.</p>
-  </section>${pass}`;
+  </section>${devices(live)}${pass}`;
 }
 
 export async function submit(f, fd) {

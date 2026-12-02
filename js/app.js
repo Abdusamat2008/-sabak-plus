@@ -29,6 +29,7 @@ import * as Backup from './backup.js';
 import * as Profile from './profile.js';
 import * as Verify from './verify.js';
 import * as Kids from './kids.js';
+import * as Devices from './devices.js';
 import * as Access from './access.js';
 import * as Dir from './dir.js';
 import * as V2 from './v2data.js';
@@ -649,7 +650,7 @@ if (location.hash.includes('access_token')) {
 if (new URLSearchParams(location.search).has('demo')) { if (!S.state().session) { S.switchMode('demo'); ui.demoPick = true; location.hash = ''; } history.replaceState(null, '', location.pathname); }
 Tour.init({ S, ui, go, render, scheduleFlush, Net });
 if (S.isLive()) setTimeout(() => { const u = S.state().session; if (u && u.level === 'director') Archive.autoClose(); }, 4000);
-S.on(() => render());
+S.on(() => { render(); Devices.maybeReport(); });
 setLang(S.state().prefs.lang); Ky.init(); Ky.apply();
 render();
 if (!recovering) S.restoreLive();
