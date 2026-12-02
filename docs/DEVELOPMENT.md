@@ -141,3 +141,8 @@ Supabase → SQL Editor → вставить **весь** файл `supabase/sch
 - Клиент: `js/qr.js` (генератор и сканер, `vendor/qrcode-generator.js` MIT, `vendor/jsqr.js` Apache-2.0), `js/verify.js`, `js/kids.js`, `js/access.js`, `js/dir.js`, `js/v2data.js` (вызовы сервера и демо-заглушки).
 - Родитель: меню из 4 разделов (расписание, домашние задания, предметы, табель); «Дело», удостоверение, Алтын и новости ему закрыты (данные не удалены).
 - Тесты: `tests/v20.test.js`, `v20b.test.js`, `v20c.test.js`.
+
+## 2.0.1: страница по QR, устройства, «Трафик»
+- `schema_v14.sql` (после v13): `_student_extra` (посещаемость сегодня, куратор, родители) в `verify_id`/`staff_student_card`; таблицы `user_devices`/`device_events` (RLS без политик), `device_seen`, `my_devices`, `super_traffic`. Тесты: `supabase/tests_v14.sql` (запускать сразу после `tests_v13.sql`).
+- `api/geo.js` — город/страна из заголовков Vercel (IP не читается и не хранится). `js/devices.js` — разбор User-Agent и отправка `device_seen` после входа. `js/kgmap.js` — контур Кыргызстана (Natural Earth, public domain) и проекция.
+- Суперадмин → «Трафик»: карта, часы, дни, устройства, последние входы — без имён и почты.
