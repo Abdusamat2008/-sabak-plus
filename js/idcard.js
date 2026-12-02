@@ -4,6 +4,7 @@ import * as S from './store.js';
 import * as V from './v9data.js';
 import { esc, ui, head, toast, downloadBlob } from './common.js';
 import { dateRu } from './termcal.js';
+import * as Qr from './qr.js';
 
 const rerender = () => window.__render && window.__render();
 const cache = {};
@@ -79,6 +80,7 @@ export function cardSvg(c, photo) {
   <text x="26" y="378" font-size="9.5" fill="#6a7385" font-family="system-ui,Arial,sans-serif">Выдано электронным дневником школы через SABAK+. Это школьное удостоверение, не государственный документ.</text>
   <text x="26" y="394" font-size="9.5" fill="#6a7385" font-family="system-ui,Arial,sans-serif">Печать школы: ${esc(sc.name)}${sc.city ? ', ' + esc(sc.city) : ''}</text>
   ${seal(sc, 166, 282, 70, uid)}
+  ${c.qr && window.qrcode ? Qr.group(Qr.link(c.qr), 546, 232, 96) + '<text x="594" y="349" font-size="8.5" fill="#6a7385" text-anchor="middle" font-family="system-ui,Arial,sans-serif">Проверка по QR-коду</text>' : ''}
   </g><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="22" fill="none" stroke="#b9c3d2"/></svg>`;
 }
 
@@ -112,7 +114,7 @@ export function page() {
   if (!ids.length) return `${head('Удостоверение', 'ученика', '')}<div class="card empty"><p>Удостоверение доступно ученикам и родителям.</p></div>`;
   const sid = ids.includes(x.sid) ? x.sid : ids[0];
   const sel = ids.length > 1 ? `<div class="ctl"><label class="fld"><span>Ученик</span><select data-idc="sid">${ids.map(i => { const s = S.state().students.find(z => z.id === i); return `<option value="${esc(i)}" ${i === sid ? 'selected' : ''}>${esc(s ? s.name : i)}</option>`; }).join('')}</select></label></div>` : '';
-  const c = load('id:' + sid, async () => { const r = await V.call('id_card', { p_sid: sid }); if (!r || !r.ok) throw new Error(r && r.error === 'not_deployed' ? 'Сервер ещё без schema_v8: удостоверение недоступно' : 'Не удалось получить данные удостоверения'); return r; });
+  const c = load('id:' + sid, async () => { await Qr.ready().catch(() => {}); const r = await V.call('id_card', { p_sid: sid }); if (!r || !r.ok) throw new Error(r && r.error === 'not_deployed' ? 'Сервер ещё без schema_v8: удостоверение недоступно' : 'Не удалось получить данные удостоверения'); return r; });
   if (c === 'loading') return `${head('Удостоверение', 'ученика', 'Электронный документ')}${sel}<div class="card"><p class="muted">Загружаем…</p></div>`;
   if (c.err) return `${head('Удостоверение', 'ученика', '')}${sel}<div class="card empty"><p>${esc(c.err)}</p></div>`;
   const stu = S.state().students.find(z => z.id === sid), photo = dossierPhoto(c, stu);

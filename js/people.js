@@ -1,5 +1,6 @@
 // Фото профиля, «дело» ученика, уведомления, список учеников класса
 import * as S from './store.js';
+import * as Access from './access.js';
 import { esc, ui, toast, go, avatar, head, hhmm, dtFmt, copyText, ROLE_RU } from './common.js';
 import { CRITERIA, checkPhoto } from './face.js';
 import { DOC_TYPES, REQ_LABEL, REC_KINDS, HEALTH_GROUPS } from './docs.js';
@@ -70,9 +71,10 @@ export function studentsPage() {
   return `${head('Ученики', ui.cls, `Фото профиля: <b>${list.length - noPhoto.length}</b> из ${list.length}${home ? ' · вы классный руководитель' : ''}`, right)}
   ${canWarn && noPhoto.length ? `<div class="banner"><div><b>${noPhoto.length} без подходящего фото</b><p>Отправьте ученикам и родителям уведомление с требованиями.</p></div><button class="btn blue" data-act="warn-class">⚠ Предупредить всех</button></div>` : ''}
   ${ui.codeBox ? `<div class="codebox"><div><small>${esc(ui.codeBox.what)}</small><b>${esc(ui.codeBox.code)}</b></div><button class="btn light" data-act="copy" data-v="${esc(ui.codeBox.code)}">Скопировать</button><small>Действует ограниченное время, использовать можно один раз (родителям — два).</small></div>` : ''}
+  ${(u.role === 'admin' || u.role === 'teacher') && ui.accOpen ? Access.panel(ui.accOpen) : ''}
   <div class="stgrid">${list.map(s => { const has = s.photo && s.photo.ok;
     return `<div class="stc">${avatar(s, 64)}<div class="stc-b"><b>${esc(s.name)}</b><small class="${has ? 'okc' : 'badc'}">${has ? '✓ фото принято' : '⚠ нет фото'}${s.accId ? ' · есть аккаунт' : ''}</small>${S.isLive() && !s.accId && S.can.readDossier(s.id) ? (s.code ? `<small class="keyline">Ключ: <b class="mono">${esc(s.code)}</b> <button class="link" data-act="copy" data-v="${esc(s.code)}">копировать</button></small>` : '<small class="keyline muted">Ключа ещё нет</small>') : ''}
-      <div class="stc-a">${S.can.readDossier(s.id) ? `<a class="btn sm ghost" href="#/dossier/${s.id}">Дело</a>` : ''}${S.can.editPhoto(s.id) ? `<button class="btn sm ghost" data-act="photo-open" data-sid="${s.id}">Фото</button>` : ''}${S.can.warnPhoto(s.id) && !has ? `<button class="btn sm" data-act="warn-one" data-sid="${s.id}">⚠ Предупредить</button>` : ''}
+      <div class="stc-a">${(u.role === 'admin' || (u.role === 'teacher' && S.isHomeroomOf(s.id))) ? `<button class="btn sm" data-act="acc-open" data-sid="${s.id}">Доступ</button>` : ''}${S.can.readDossier(s.id) ? `<a class="btn sm ghost" href="#/dossier/${s.id}">Дело</a>` : ''}${S.can.editPhoto(s.id) ? `<button class="btn sm ghost" data-act="photo-open" data-sid="${s.id}">Фото</button>` : ''}${S.can.warnPhoto(s.id) && !has ? `<button class="btn sm" data-act="warn-one" data-sid="${s.id}">⚠ Предупредить</button>` : ''}
       ${(u.role === 'admin' || (u.role === 'teacher' && S.isHomeroomOf(s.id))) && S.isLive() ? `<button class="btn sm ghost" data-act="inv-student" data-sid="${s.id}">${s.code ? 'Новый ключ ученика' : 'Ключ ученика'}</button><button class="btn sm ghost" data-act="inv-parent" data-sid="${s.id}">Код родителя</button>` : ''}</div></div></div>`; }).join('') || '<p class="muted">В классе пока нет учеников.</p>'}</div>`;
 }
 

@@ -21,6 +21,7 @@ function brand() {
     <ul class="auth-points"><li><b>Прозрачные оценки</b><span>ученик видит, как получена каждая</span></li><li><b>Работает без интернета</b><span>данные не теряются, синхронизация автоматическая</span></li><li><b>Закрытая школа</b><span>войти можно только по приглашению администрации</span></li></ul></aside>`;
 }
 
+export function prefill(code, role) { const a = A(); if (!['parent', 'student', 'teacher'].includes(role)) return; a.mode = 'register'; a.role = role; a.step = 2; a.code = norm(code); a.err = ''; a.peek = null; }
 export function authView() {
   const a = A(), user = S.me();
   if (user && user.needsProfile) return shell(profileStep(true));
@@ -44,7 +45,7 @@ function loginForm(a) {
     <p class="alt"><button type="button" class="link" data-act="auth-mode" data-v="recover">Забыли пароль?</button></p>
     <div class="or"><span>или</span></div>
     <button type="button" class="btn ghost wide" data-act="auth-mode" data-v="register">Создать аккаунт по приглашению</button>
-    <button type="button" class="btn light wide demo-btn" data-act="auth-demo">▶ Посмотреть демо без регистрации</button></form>`;
+    <button type="button" class="btn light wide demo-btn" data-act="auth-demo">▶ Посмотреть демо без регистрации</button></form<p class="muted" style="font-size:.85em;text-align:center;margin-top:10px">Проблемы со входом? Напишите в <a href="https://wa.me/996709250243" target="_blank" rel="noopener">WhatsApp +996 709 250 243</a></p></form>`;
 }
 
 function regView(a) {

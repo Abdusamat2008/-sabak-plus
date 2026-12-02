@@ -4,6 +4,7 @@ import * as API from './api.js';
 import * as RC from './rcache.js';
 import * as T from './termcal.js';
 import * as Q from './quarter.js';
+import * as V2 from './v2data.js';
 
 const KEY = 'sabak.v9.demo', live = () => S.isLive();
 const err = error => ({ ok: false, error });
@@ -127,8 +128,8 @@ function idCard(a) {
   const parents = s.id === 's1' ? [{ name: 'Төлөбаева Назгүл', phone: '+996 555 123 456', rel: 'Мать' }, { name: 'Төлөбаев Эмил', phone: '+996 700 765 432', rel: 'Отец' }]
     : [{ name: sur.replace(/а$/, 'ов') + ' (родитель)', phone: '+996 55' + (5 + (s.name.length % 4)) + ' ' + String(100 + s.name.length * 17).slice(0, 3) + ' ' + String(200 + s.name.charCodeAt(1) % 700).slice(0, 3), rel: 'Родитель' }];
   return { ok: true, school: { name: st.school.name.replace(' (демо)', ''), city: st.school.city, code: st.school.code },
-    student: { id: s.id, name: s.name, birth: s.birth || (s.id === 's1' ? '2010-03-14' : `201${(s.name.length % 2)}-0${1 + (s.name.length % 9)}-1${s.name.length % 9}`), gender: null, class: s.cls, grade: c.grade, photo_path: null, number: 'ID-' + (s.id + s.name).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7).toString(16).toUpperCase().padStart(8, '0').slice(0, 8) },
-    homeroom: hr ? { name: hr.name, phone: hr.phone } : null, parents, year: T.yearLabel() };
+    student: { id: s.id, name: s.name, birth: s.birth || (s.id === 's1' ? '2010-03-14' : `201${(s.name.length % 2)}-0${1 + (s.name.length % 9)}-1${s.name.length % 9}`), gender: null, class: s.cls, grade: c.grade, photo_path: null, number: V2.demoNumber(s)},
+    qr: V2.demoToken(s), homeroom: hr ? { name: hr.name, phone: hr.phone } : null, parents, year: T.yearLabel() };
 }
 function gradeDetail(a) {
   const st = S.state(), g = st.grades.find(x => x.id === a.p_id); if (!g) return err('not_found');

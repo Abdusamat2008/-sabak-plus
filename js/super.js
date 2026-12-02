@@ -2,6 +2,7 @@
 import * as S from './store.js';
 import * as D from './superdata.js';
 import * as Archive from './archive.js';
+import * as API from './api.js';
 import { esc, ui, head, toast, plural, downloadBlob, copyText } from './common.js';
 
 const rerender = () => window.__render && window.__render();
@@ -15,8 +16,8 @@ function load(key, fn) {
   return 'loading';
 }
 const wait = r => r === 'loading' ? '<div class="card"><p class="muted" role="status">Загружаем…</p></div>' : (r && r.err) ? `<div class="card"><p>⚠️ ${esc(r.err)}</p></div>` : null;
-const X = () => (ui.sup = ui.sup || { q: '', st: 'all', sort: 'new', tab: 'tickets', city: '', key: null, uq: '', aud: { school: '', action: '' } });
-const need = r => { if (!r || !r.ok) throw new Error(({ forbidden: 'Нет доступа', not_found: 'Не найдено', empty: 'Заполните поля', bad_name: 'Слишком короткое название' })[r && r.error] || (r && r.error) || 'Ошибка'); return r; };
+const X = () => (ui.sup = ui.sup || { q: '', st: 'all', sort: 'new', tab: 'tickets', city: '', key: null, uq: '', pp: { role: '', q: '' }, aud: { school: '', action: '' } });
+const need = r => { if (!r || !r.ok) throw new Error(({ forbidden: 'Нет доступа', not_found: 'Не найдено', empty: 'Заполните поля', bad_name: 'Слишком короткое название', not_allowed: 'Для этого пользователя действие недоступно', last_director: 'Нельзя снять последнего директора школы', no_email: 'У пользователя нет почты', bad_role: 'Недопустимая роль' })[r && r.error] || (r && r.error) || 'Ошибка'); return r; };
 
 // ---------- форматирование ----------
 const dmy = s => { if (!s) return '—'; try { return new Date(s).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch { return s; } };
@@ -27,7 +28,7 @@ const pct = n => (n == null ? '—' : n + '%');
 const digits = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '996' + d.slice(1); return d; };
 const wa = (p, text = '') => `https://wa.me/${digits(p)}${text ? '?text=' + encodeURIComponent(text) : ''}`;
 const ROLE = { director: 'Директор', deputy: 'Завуч', teacher: 'Учитель', parent: 'Родитель', student: 'Ученик', superadmin: 'Суперадмин' };
-const ACT = { 'super.school_suspended': 'Школа приостановлена', 'super.school_active': 'Школа возобновлена', 'super.school_renamed': 'Школа переименована', 'super.announce': 'Рассылка', 'super.key_issued': 'Выпущен ключ школы', 'super.cleanup': 'Очистка служебных данных', 'super.archive_all': 'Архив всех школ', 'super.user_blocked': 'Пользователь заблокирован', 'super.user_active': 'Пользователь разблокирован', 'archive.closed': 'Учебный год сохранён в архив', 'invite.created': 'Создано приглашение', 'invite.redeemed': 'Принято приглашение', 'schedule.published': 'Расписание опубликовано', 'class.created': 'Создан класс' };
+const ACT = { 'super.school_suspended': 'Школа приостановлена', 'super.school_active': 'Школа возобновлена', 'super.school_renamed': 'Школа переименована', 'super.announce': 'Рассылка', 'super.key_issued': 'Выпущен ключ школы', 'super.cleanup': 'Очистка служебных данных', 'super.archive_all': 'Архив всех школ', 'super.user_blocked': 'Пользователь заблокирован', 'super.role_changed': 'Изменена роль', 'super.recovery_sent': 'Отправлено письмо для смены пароля', 'super.invite_created': 'Создано приглашение сотрудника', 'qr.rotated': 'QR-код удостоверения перевыпущен', 'parent.child_linked': 'Родитель привязал ребёнка', 'super.user_active': 'Пользователь разблокирован', 'archive.closed': 'Учебный год сохранён в архив', 'invite.created': 'Создано приглашение', 'invite.redeemed': 'Принято приглашение', 'schedule.published': 'Расписание опубликовано', 'class.created': 'Создан класс' };
 const actName = a => ACT[a] || a;
 const kpi = (l, v, sub = '', cls = '') => `<div class="kpi ${cls}"><small>${l}</small><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
 const pill = (t, cls = '') => `<span class="pillx ${cls}">${esc(t)}</span>`;
@@ -120,6 +121,24 @@ function schoolsPage() {
 const renderList = L => { const r = filterSchools(L); return r.length ? r.map(schoolRow).join('') : '<div class="card"><p class="muted">Ничего не найдено.</p></div>'; };
 
 const STAB = [['overview', 'Обзор'], ['people', 'Люди'], ['classes', 'Классы'], ['archive', 'Архив'], ['support', 'Обращения'], ['notes', 'Заметки'], ['log', 'Журнал'], ['actions', 'Управление']];
+const ROLES_F = [['', 'Все'], ['director', 'Директор'], ['deputy', 'Завуч'], ['teacher', 'Учитель'], ['parent', 'Родитель'], ['student', 'Ученик']];
+function peopleCard(id) {
+  const x = X(), f = x.pp, R = load(`pp:${id}:${f.role}:${f.q}`, async () => need(await D.call('super_school_people', { p_school: id, p_role: f.role || null, p_q: f.q || null })));
+  const head2 = `<h3>Все люди школы</h3><p class="muted">Поиск и фильтр по ролям. Все ваши изменения записываются в журнал школы.</p>
+    <form data-form="sup-people" class="inline"><label class="fld"><span>Роль</span><select data-sup="pp-role">${ROLES_F.map(([v, n]) => `<option value="${v}" ${f.role === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="fld"><span>Имя или почта</span><input name="q" value="${esc(f.q)}" autocomplete="off"></label><button class="btn blue" type="submit">Найти</button></form>
+    <div class="cbtns" style="margin:10px 0"><button class="btn sm" data-act="sup-invite" data-school="${id}" data-role="teacher">Пригласить учителя</button><button class="btn sm" data-act="sup-invite" data-school="${id}" data-role="deputy">Пригласить завуча</button></div>
+    ${x.inv ? `<div class="okmsg">Ключ приглашения (${x.inv.role === 'deputy' ? 'завуч' : 'учитель'}): <b>${esc(x.inv.code)}</b> <button class="btn sm ghost" data-act="copy" data-v="${esc(x.inv.code)}">Скопировать</button></div>` : ''}`;
+  const w = wait(R); if (w) return `<div class="card">${head2}${w}</div>`;
+  const rows = R.rows || [];
+  const body = !rows.length ? '<p class="muted">Никого не найдено.</p>' : R.kind === 'students'
+    ? `<div class="dtable">${rows.map(u => `<div class="row ppl"><div><b>${esc(u.name)}</b> ${pill('Ученик')} ${u.has_account ? pill('есть аккаунт', 'ok') : ''}<small class="muted">${esc(u.class || 'без класса')} · номер ${esc(u.number || '—')}</small></div></div>`).join('')}</div>`
+    : `<div class="dtable">${rows.map(u => `<div class="row ppl"><div><b>${esc(u.name)}</b> ${pill(ROLE[u.role] || u.role)} ${u.status === 'blocked' ? pill('заблокирован') : u.status === 'pending' ? pill('ждёт подтверждения') : ''}<small class="muted">${esc(u.phone || '—')} · ${esc(u.email || 'почта не показана')}</small></div>
+      <div class="cbtns">${['teacher', 'deputy', 'director'].includes(u.role) ? `<select data-sup="user-role" data-id="${u.id}" aria-label="Роль: ${esc(u.name)}">${[['teacher', 'Учитель'], ['deputy', 'Завуч'], ['director', 'Директор']].map(([v, n]) => `<option value="${v}" ${u.role === v ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}
+      <button class="btn sm ghost" data-act="sup-recover" data-id="${u.id}">Сбросить пароль</button><button class="btn sm" data-act="sup-user" data-id="${u.id}" data-to="${u.status === 'blocked' ? 'active' : 'blocked'}">${u.status === 'blocked' ? 'Разблокировать' : 'Заблокировать'}</button></div></div>`).join('')}</div>`;
+  return `<div class="card">${head2}<h3 style="margin-top:14px">${R.kind === 'students' ? 'Ученики' : 'Пользователи'} (${rows.length})</h3>${body}</div>`;
+}
+
 function schoolPage(id, tab, rest) {
   const c = schoolCard(id), w = wait(c);
   if (w) return `<nav class="crumbs"><a href="#/super/schools">Школы</a></nav>${w}`;
@@ -142,7 +161,7 @@ function schoolPage(id, tab, rest) {
     body = `<div class="card"><h3>Сотрудники (${c.staff.length})</h3><div class="dtable">${c.staff.map(u => `<div class="row ppl"><div><b>${esc(u.name)}</b> ${pill(ROLE[u.role] || u.role)} ${u.status === 'pending' ? pill('ждёт подтверждения') : u.status === 'blocked' ? pill('заблокирован') : ''}
       <small class="muted">${esc(u.phone || '—')} · ${esc(u.email || 'почта не показана')} · вход: ${ago(u.last)} · с ${dmy(u.created)}</small></div>
       <div class="cbtns">${u.phone ? `<a class="btn sm wa" href="${wa(u.phone)}" target="_blank" rel="noopener">WA</a>` : ''}${u.role !== 'director' || u.status === 'blocked' ? `<button class="btn sm" data-act="sup-user" data-id="${u.id}" data-to="${u.status === 'blocked' ? 'active' : 'blocked'}">${u.status === 'blocked' ? 'Разблокировать' : 'Заблокировать'}</button>` : `<button class="btn sm" data-act="sup-user" data-id="${u.id}" data-to="blocked">Заблокировать</button>`}</div></div>`).join('')}</div>
-      <p class="muted">Ученики и родители здесь не показываются поимённо: суперадмин видит только сводки. Просмотр личных данных детей — только у школы и родителей.</p></div>`;
+      </div>${peopleCard(id)}`;
   } else if (tab === 'classes') {
     body = `<div class="card"><h3>Классы (${c.classes.length})</h3><table class="tbl"><thead><tr><th>Класс</th><th>Язык</th><th>Кл. руководитель</th><th>Учеников</th><th>Ср. балл</th></tr></thead><tbody>${c.classes.map(k => `<tr><td><b>${esc(k.name)}</b></td><td>${k.lang === 'ky' ? 'кыргызский' : 'русский'}</td><td>${esc(k.homeroom || '—')}</td><td>${k.students}</td><td>${k.avg ?? '—'}</td></tr>`).join('')}</tbody></table></div>`;
   } else if (tab === 'archive') {
@@ -265,6 +284,8 @@ export async function act(name, el) {
     case 'sup-key-hide': x.key = null; rerender(); return true;
     case 'sup-school-status': await guard(async () => { need(await D.call('super_set_school_status', { p_id: el.dataset.id, p_status: el.dataset.to, p_reason: null })); fresh(); toast(el.dataset.to === 'active' ? 'Доступ возвращён' : 'Школа приостановлена', 'ok'); rerender(); }); return true;
     case 'sup-user': await guard(async () => { if (el.dataset.to === 'blocked' && !confirm('Заблокировать этого пользователя? Он не сможет войти, данные сохранятся.')) return; need(await D.call('super_user_status', { p_user: el.dataset.id, p_status: el.dataset.to })); fresh(); toast(el.dataset.to === 'blocked' ? 'Заблокирован' : 'Разблокирован', 'ok'); rerender(); }); return true;
+    case 'sup-recover': await guard(async () => { const r = need(await D.call('super_user_recover', { p_user: el.dataset.id })); if (S.isLive()) await API.recover(r.email); toast('Письмо для смены пароля отправлено на ' + r.email, 'ok'); }); return true;
+    case 'sup-invite': await guard(async () => { const r = need(await D.call('super_invite', { p_school: el.dataset.school, p_role: el.dataset.role })); x.inv = { code: r.code, role: el.dataset.role }; rerender(); }); return true;
     case 'sup-note-del': await guard(async () => { need(await D.call('super_note_delete', { p_id: el.dataset.id })); fresh(); rerender(); }); return true;
     case 'sup-ticket-close': await guard(async () => { need(await D.call('support_close', { p_id: el.dataset.id })); fresh('tickets'); fresh('schools'); toast('Обращение закрыто', 'ok'); rerender(); }); return true;
     case 'sup-req': await guard(async () => { need(await D.call('super_request_set', { p_id: el.dataset.id, p_status: el.dataset.v })); fresh('requests'); rerender(); }); return true;
@@ -280,7 +301,9 @@ export async function act(name, el) {
 }
 export function onChange(el) {
   const k = el.dataset && el.dataset.sup; if (!k) return false; const x = X();
-  if (k === 'sort') x.sort = el.value; else if (k === 'aud-school') x.aud.school = el.value; else if (k === 'aud-action') x.aud.action = el.value; else return false;
+  if (k === 'sort') x.sort = el.value; else if (k === 'aud-school') x.aud.school = el.value; else if (k === 'aud-action') x.aud.action = el.value; else if (k === 'pp-role') x.pp.role = el.value;
+  else if (k === 'user-role') { const id = el.dataset.id, to = el.value; guard(async () => { if (!confirm('Изменить роль пользователя? Права в школе изменятся сразу.')) { fresh('pp'); rerender(); return; } need(await D.call('super_user_role', { p_user: id, p_role: to })); fresh(); toast('Роль изменена, запись добавлена в журнал', 'ok'); rerender(); }); return true; }
+  else return false;
   rerender(); return true;
 }
 // поиск по списку школ без потери фокуса
@@ -299,6 +322,7 @@ export function submit(form, fd) {
     else if (f === 'sup-req-note') { need(await D.call('super_request_set', { p_id: v('id'), p_status: v('status'), p_note: v('note') })); fresh('requests'); toast('Заметка сохранена', 'ok'); }
     else if (f === 'sup-key') { const r = need(await D.call('super_issue_key', { p_note: v('note') })); x.key = { key: r.key }; fresh('keys'); }
     else if (f === 'sup-find') { x.uq = v('q'); }
+    else if (f === 'sup-people') { x.pp.q = v('q').trim(); }
     else if (f === 'sup-archive-all') { const lb = v('label'); if (!confirm(`Сохранить учебный год ${lb} в архив всех школ?`)) return; const r = need(await D.call('super_archive_all', { p_label: lb })); Archive.refresh(); fresh(); toast(`Сохранено в ${r.archived} школах, пропущено ${r.skipped}`, 'ok'); }
     rerender();
   });

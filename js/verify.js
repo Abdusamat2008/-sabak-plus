@@ -1,0 +1,61 @@
+// Проверка удостоверений: страница по QR-ссылке (#/v/<код>), сканер камеры, ввод кода, поиск ученика. Для сотрудников школы.
+import * as S from './store.js';
+import * as Qr from './qr.js';
+import * as V2 from './v2data.js';
+import { esc, ui, head, toast, go, avatar } from './common.js';
+
+const rerender = () => window.__render && window.__render();
+const st = () => (ui.vf = ui.vf || { q: '', found: null, busy: false });
+const cache = {};
+const load = (key, fn) => { if (key in cache) return cache[key]; cache[key] = 'loading'; fn().then(v => { cache[key] = v; rerender(); }).catch(e => { cache[key] = { ok: false, error: 'network', msg: e.message }; rerender(); }); return 'loading'; };
+export const isStaff = () => { const u = S.state().session; return !!u && (u.role === 'teacher' || u.role === 'admin' || u.role === 'super'); };
+
+const photo = p => { const src = p ? S.photoSrc({ photo: { ok: true, path: p } }) : null; return src ? `<img class="vf-photo" src="${esc(src)}" alt="Фото ученика">` : ''; };
+function resultCard(r, kind) {
+  if (r === 'loading') return '<div class="card vf-res"><p class="muted">Проверяем…</p></div>';
+  if (!r.ok) return `<div class="card vf-res bad" role="alert"><div class="vf-ic" aria-hidden="true">✕</div><div><b>${kind === 'card' ? 'Не удалось открыть карточку' : 'Удостоверение не подтверждено'}</b><p>${esc(r.msg || V2.ERR[r.error] || 'Ошибка проверки')}</p></div></div>`;
+  const s = r.student, ok = kind !== 'card';
+  return `<div class="card vf-res ${ok ? 'good' : 'info'}" role="status"><div class="vf-ic" aria-hidden="true">${ok ? '✓' : 'ℹ'}</div>
+    <div class="vf-body"><b>${ok ? 'Удостоверение подлинное' : 'Карточка ученика'}</b>${ok ? '' : '<p class="muted">Это данные из школьной базы. Подлинность документа проверяется по QR-коду.</p>'}
+    <div class="vf-who">${photo(s.photo_path) || avatar({ name: s.name }, 72)}<dl><dt>ФИО</dt><dd>${esc(s.name)}</dd><dt>Класс</dt><dd>${esc(s.class || '—')}</dd><dt>Школа</dt><dd>${esc(r.school.name)}${r.school.city ? ', ' + esc(r.school.city) : ''}</dd><dt>Номер</dt><dd><code>${esc(s.number)}</code></dd>${r.year ? `<dt>Учебный год</dt><dd>${esc(r.year)}</dd>` : ''}${r.homeroom ? `<dt>Классный руководитель</dt><dd>${esc(r.homeroom)}</dd>` : ''}</dl></div>
+    ${ok ? '<p class="muted small">Проверка записана в журнал школы.</p>' : ''}</div></div>`;
+}
+function tools() {
+  const x = st();
+  const items = x.found ? (x.found.ok ? x.found.items : []) : null;
+  return `<div class="card vf-tools"><h3>Проверить удостоверение</h3>
+    <div class="btns"><button type="button" class="btn blue" data-act="vf-scan">Сканировать QR-код</button></div>
+    <form data-form="vf-code" class="vf-row"><label class="fld"><span>Или введите код с удостоверения</span><input name="code" autocomplete="off" placeholder="ABCD-EFGH.0123456789ABCDEF0123" aria-label="Код удостоверения"></label><button class="btn" type="submit">Проверить</button></form>
+    <h3 style="margin-top:22px">Найти ученика</h3>
+    <form data-form="vf-find" class="vf-row"><label class="fld"><span>Фамилия, имя или номер</span><input name="q" value="${esc(x.q)}" autocomplete="off" minlength="2" aria-label="Поиск ученика"></label><button class="btn" type="submit" ${x.busy ? 'disabled' : ''}>Найти</button></form>
+    ${items === null ? '' : x.found && !x.found.ok ? `<p class="errmsg" role="alert">${esc(V2.ERR[x.found.error] || 'Не удалось выполнить поиск')}</p>` : items.length ? `<ul class="vf-list">${items.map(i => `<li><a href="#/v/card/${esc(i.id)}"><b>${esc(i.name)}</b><small>${esc(i.class || '')} · ${esc(i.number)}</small></a></li>`).join('')}</ul>` : '<p class="muted">Никого не нашли. Проверьте написание.</p>'}</div>`;
+}
+export function page(arg) {
+  if (!isStaff()) return `${head('Проверка удостоверения', 'для сотрудников школы', '')}<div class="card empty"><p>Проверять удостоверения могут только сотрудники школы. Войдите в аккаунт учителя или администрации.</p></div>`;
+  let res = '';
+  if (arg && arg.startsWith('card/')) { const id = arg.slice(5); res = resultCard(load('card:' + id, () => V2.call('staff_student_card', { p_sid: id })), 'card'); }
+  else if (arg) { const tk = Qr.tokenFrom(arg); res = resultCard(load('v:' + tk, () => V2.call('verify_id', { p_token: tk })), 'verify'); }
+  return `${head('Проверка удостоверения', 'QR-код и поиск ученика', '')}${res}${tools()}`;
+}
+export async function act(a) {
+  if (a === 'vf-scan') {
+    try { await Qr.scan(tk => { delete cache['v:' + tk]; go('v/' + tk); }); } catch (e) { toast(e.message, 'warn'); }
+    return true;
+  }
+  return false;
+}
+export async function submit(f, fd) {
+  if (f.dataset.form === 'vf-code') {
+    const tk = Qr.tokenFrom(fd.get('code')); if (!tk) { toast('Введите код с удостоверения', 'warn'); return true; }
+    delete cache['v:' + tk]; go('v/' + tk); return true;
+  }
+  if (f.dataset.form === 'vf-find') {
+    const x = st(); x.q = String(fd.get('q') || '').trim(); x.busy = true; rerender();
+    x.found = await V2.call('search_students', { p_q: x.q }); x.busy = false; rerender(); return true;
+  }
+  return false;
+}
+/** Если человек открыл QR-ссылку до входа — после входа вернуть его на проверку */
+export const PEND = 'sabak.pendv';
+export function remember(token) { try { sessionStorage.setItem(PEND, token); } catch {} }
+export function takePending() { try { const v = sessionStorage.getItem(PEND); if (v) sessionStorage.removeItem(PEND); return v; } catch { return null; } }

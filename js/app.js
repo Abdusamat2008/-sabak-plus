@@ -27,6 +27,11 @@ import * as Reports from './reports.js';
 import * as IdCard from './idcard.js';
 import * as Backup from './backup.js';
 import * as Profile from './profile.js';
+import * as Verify from './verify.js';
+import * as Kids from './kids.js';
+import * as Access from './access.js';
+import * as Dir from './dir.js';
+import * as V2 from './v2data.js';
 
 const $app = document.getElementById('app');
 const dayFmt = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }); } catch { return d; } };
@@ -57,16 +62,13 @@ const NAV = {
     L1('student/id', 'Удостоверение', 'user')],
   teacher: [L1('teacher', 'nav_journal', 'book'),
     G('cls', 'Класс', 'users', [['teacher/class', 'nav_class', 'chart'], ['teacher/students', 'Ученики', 'users'], ['teacher/reports', 'Отчёты', 'file'], ['teacher/past', 'Прошлые годы', 'list']]),
-    L1('teacher/schedule', 'nav_schedule', 'cal'),
+    L1('teacher/schedule', 'nav_schedule', 'cal'), L1('teacher/check', 'Проверка', 'shield'),
     G('more', 'Ещё', 'list', [['teacher/requests', 'Заявки', 'coin'], ['teacher/news', 'Новости', 'news'], ['teacher/log', 'nav_log', 'list']])],
   parent: [L1('parent', 'nav_week', 'home'),
-    G('study', 'Учёба', 'book', [['parent/subjects', 'nav_subjects', 'book'], ['parent/schedule', 'nav_schedule', 'cal'], ['parent/history', 'Табель', 'list']]),
-    L1('parent/coins', 'Алтын', 'coin'),
-    L1('parent/news', 'Новости', 'news'),
-    G('kid', 'Ребёнок', 'user', [['parent/id', 'Удостоверение', 'user'], ['parent/dossier', 'Дело', 'file']])],
+    L1('parent/subjects', 'nav_subjects', 'book'), L1('parent/schedule', 'nav_schedule', 'cal'), L1('parent/hw', 'nav_hw', 'check'), L1('parent/history', 'Табель', 'list')],
   admin: [L1('admin', 'Обзор', 'chart'),
-    G('ppl', 'Люди', 'users', [['admin/teachers', 'Педагоги', 'users'], ['admin/students', 'Ученики', 'user'], ['admin/access', 'Доступ', 'shield']]),
-    G('study', 'Учёба', 'book', [['admin/schedule', 'Расписание', 'cal'], ['admin/calendar', 'Четверти', 'cal'], ['admin/reports', 'Отчёты', 'file'], ['admin/past', 'Прошлые годы', 'list']]),
+    G('ppl', 'Люди', 'users', [['admin/teachers', 'Педагоги', 'users'], ['admin/students', 'Ученики', 'user'], ['admin/access', 'Доступ', 'shield'], ['admin/check', 'Проверка удостоверений', 'shield']]),
+    G('study', 'Учёба', 'book', [['admin/classes', 'Классы', 'users'], ['admin/subjects', 'Предметы', 'book'], ['admin/attendance', 'Посещаемость', 'check'], ['admin/schedule', 'Расписание', 'cal'], ['admin/calendar', 'Четверти', 'cal'], ['admin/reports', 'Отчёты', 'file'], ['admin/past', 'Прошлые годы', 'list']]),
     G('talk', 'Общение', 'news', [['admin/news', 'Новости', 'news'], ['admin/un', 'Үн', 'voice'], ['admin/mail', 'Обращения', 'mail'], ['admin/requests', 'Алтыны', 'coin']])],
 };
 NAV.super = [L1('super', 'Обзор', 'chart'),
@@ -280,7 +282,7 @@ function teacherJournal() {
     <button class="ibtn exp" data-act="export-xlsx" data-kind="class" data-cls="${ui.cls}">⬇ Excel</button><button class="ibtn exp" data-act="export-docx" data-kind="class" data-cls="${ui.cls}">Word</button><button class="ibtn exp" data-act="export-pdf" data-kind="class" data-cls="${ui.cls}">PDF</button>
     <form class="addst" data-form="student"><input name="name" placeholder="${t('student_name')}" required minlength="3" aria-label="${t('student_name')}"><button class="btn" type="submit">+ ${t('add_student')}</button></form>
   </div>
-  ${ui.newCode ? `<p class="okmsg">✓ ${esc(ui.newCode.name)} добавлен(а)${ui.newCode.code ? ` · ${t('code_hint')}: <b>${ui.newCode.code}</b>` : ' · код появится после синхронизации (раздел «Ученики»)'}</p>` : ''}
+  ${ui.newCode ? `<p class="okmsg">✓ ${esc(ui.newCode.name)} добавлен(а)${ui.newCode.code ? ` · ${t('code_hint')}: <b>${ui.newCode.code}</b>` : ' · код появится после синхронизации (раздел «Ученики»)'}</p>${Access.panel(ui.newCode.sid)}` : ''}
   ${journalStrip(students, att, today)}
   <div class="reason"><span>${t('reason')}:</span>${typeBtns}<label class="gdate">Дата оценки <input type="date" data-act="gdate" value="${gdate}" min="${addDays(today, -45)}" max="${today}"></label><label class="gtopic">Тема <input data-gtopic maxlength="120" value="${esc(ui.gtopic || '')}" placeholder="Тема урока (необязательно)"></label><button class="ibtn" data-act="all-present">✓ Все присутствуют</button><button class="ibtn" data-act="lesson-open">📖 План урока</button></div>
   <div class="jtable">${rows}</div>
@@ -364,10 +366,7 @@ function logPage() {
 }
 
 // ---------- parent ----------
-function kidPicker() {
-  const u = S.state().session; if (!u.children || u.children.length < 2) return '';
-  return `<div class="kids">${u.children.map(id => { const k = S.student(id); return `<button class="tag ${id === u.child ? 'on' : ''}" data-act="kid" data-id="${id}">${esc(first(k.name))}</button>`; }).join('')}</div>`;
-}
+function kidPicker() { return Kids.panel(); }
 function parentWeek() {
   const st = S.state(), sid = st.session.child, me = st.students.find(s => s.id === sid);
   const since = addDays(todayISO(), -7);
@@ -377,7 +376,7 @@ function parentWeek() {
   const overdue = S.hwFor(sid).filter(h => !h.done && h.dueDate < todayISO());
   const sig = rep.dropping[0];
   const attn = !!sig || overdue.length >= 2 || att >= 2;
-  return `${People.photoBanner()}${kidPicker()}${head(t('week_title'), first(me.name), `${me.cls}`, `<a class="btn sm ghost" href="#/dossier/${sid}">Дело ученика</a><button class="btn sm ghost" data-act="photo-open" data-sid="${sid}">Фото профиля</button>`)}
+  return `${People.photoBanner()}${kidPicker()}${head(t('week_title'), first(me.name), `${me.cls}`, `<button class="btn sm ghost" data-act="photo-open" data-sid="${sid}">Фото профиля</button>`)}
   <div class="status ${attn ? 'attn' : 'ok'}"><b>${attn ? '⚠ ' + t('week_attn') : '✓ ' + t('week_ok')}</b></div>
   <div class="kpis"><div class="kpi"><small>${t('new_grades')}</small><b>${gs.length}</b></div><div class="kpi ${att ? 'alert' : ''}"><small>${t('absences')}</small><b>${att}</b></div><div class="kpi ${overdue.length ? 'alert' : ''}"><small>${t('overdue')}</small><b>${overdue.length}</b></div></div>
   <div class="grid2">
@@ -408,11 +407,15 @@ function view() {
   if (u && u.suspended) return suspendedView(u);
   if (!u || u.needsProfile || (u.status && u.status !== 'active') || (ui.auth && ui.auth.mode === 'recover-set')) {
     if (!S.isLive() && ui.demoPick && !u) return demoPicker();
+    if (r.startsWith('v/')) Verify.remember(r.slice(2));
+    if (r.startsWith('join/')) { const [, jr, jc] = r.split('/'); if (jr && jc) { Auth.prefill(jc, jr); history.replaceState(null, '', location.pathname + '#/'); } }
     return Auth.authView();
   }
+  { const pv = Verify.takePending(); if (pv && Verify.isStaff()) { go('v/' + pv); return ''; } }
+  if (r.startsWith('v/')) return Verify.page(r.slice(2));
   if (r === 'notifs') return People.notifsPage();
   if (r === 'profile') return Profile.page();
-  if (r.startsWith('dossier/')) return People.dossierView(r.split('/')[1]);
+  if (r.startsWith('dossier/')) { if (u.role === 'parent') { go('parent'); return ''; } return People.dossierView(r.split('/')[1]); }
   const sub = r.split('/');
   if (!r.startsWith(u.role)) { go(u.role); return ''; }
   switch (u.role) {
@@ -434,20 +437,18 @@ function view() {
       return studentHome(sid);
     }
     case 'parent': {
-      if (!u.child) return empty('Ребёнок не привязан', 'К вашему аккаунту пока не привязан ученик. Используйте код родителя от классного руководителя.');
-      if (sub[1] === 'dossier') { go('dossier/' + u.child); return ''; }
-      if (sub[1] === 'calendar') return Cal.page();
+      if (!u.child) return empty('Ребёнок не привязан', 'К вашему аккаунту пока не привязан ученик. Используйте код родителя от классного руководителя.') + Kids.panel();
       if (sub[1] === 'history') return kidPicker() + Reports.historyPage(u.child);
-      if (sub[1] === 'id') return IdCard.page();
-      if (sub[1] === 'coins') return kidPicker() + Coins.studentPage();
-      if (sub[1] === 'news') return News.page();
       if (sub[1] === 'schedule') return kidPicker() + Sched.studentPage(u.child);
       if (sub[1] === 'subjects') return kidPicker() + subjectsList(u.child, 'parent');
       if (sub[1] === 'subject') return subjectDetail(u.child, sub[2], 'parent/subjects');
+      if (sub[1] === 'hw') return kidPicker() + hwPage(u.child, false);
+      if (sub[1]) { go('parent'); return ''; }
       return parentWeek();
     }
     case 'teacher': {
       if (sub[1] === 'schedule') return Sched.teacherPage();
+      if (sub[1] === 'check') return Verify.page();
       if (sub[1] === 'calendar') return Cal.page();
       if (sub[1] === 'reports') return Reports.reportsPage();
       if (sub[1] === 'past') return Reports.pastPage();
@@ -464,7 +465,11 @@ function view() {
     }
     case 'super': if (sub[1] === 'calendar') return Cal.page(); if (sub[1] === 'news') return News.superPage(); return Super.page(sub.slice(1));
     case 'admin': {
+      if (sub[1] === 'classes') return Dir.classesPage();
+      if (sub[1] === 'subjects') return Dir.subjectsPage();
+      if (sub[1] === 'attendance') return Dir.attendancePage();
       if (sub[1] === 'schedule') return Sched.adminPage();
+      if (sub[1] === 'check') return Verify.page();
       if (sub[1] === 'calendar') return Cal.page();
       if (sub[1] === 'reports') return Reports.reportsPage();
       if (sub[1] === 'past') return Reports.pastPage();
@@ -592,12 +597,13 @@ document.addEventListener('click', async e => {
     } catch { ui.cloud[key] = t('ai_cloud_off'); }
     out.textContent = ui.cloud[key]; return;
   }
-  for (const m of [Auth, People, Admin, Sched, Archive, Super, Coins, News, Un, Cal, Reports, IdCard, Backup, Privacy]) if (await m.act(act, el)) return;
+  for (const m of [Auth, People, Admin, Sched, Archive, Super, Coins, News, Un, Cal, Reports, IdCard, Backup, Privacy, Verify, Kids, Access, Dir]) if (await m.act(act, el)) return;
 });
 document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.act === 'gdate') { ui.gdate = e.target.value; render(); return; }
   if (People.onChange(e.target) || Auth.onChange(e.target) || Sched.onChange(e.target) || Super.onChange(e.target) || Cal.onChange(e.target) || Reports.onChange(e.target) || IdCard.onChange(e.target)) return;
   if (e.target.type === 'file' || e.target.type === 'checkbox') { Un.onChange(e.target); }
+  if (Dir.onChange(e.target)) return;
   const el = e.target.closest('select[data-act]'); if (!el) return;
   if (Admin.onChange(el)) return;
   if (el.dataset.act === 'role') { S.login(el.value); ui.menu = false; go(el.value === 'deputy' ? 'admin' : el.value); return; }
@@ -611,7 +617,7 @@ document.addEventListener('submit', async e => {
   const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
   const fd = new FormData(f);
   if (f.dataset.form === 'mail') { S.sendMail(fd.get('cat'), String(fd.get('text')).trim()); ui.mailOk = true; render(); setTimeout(() => { ui.mailOk = false; }, 100); toast(t('mail_ok'), 'ok'); scheduleFlush(); return; }
-  if (f.dataset.form === 'student') { const name = String(fd.get('name')).trim(); S.addStudent(name, ui.cls).then(r => { ui.newCode = { name, code: r.code }; ui.lastSave = Date.now(); render(); scheduleFlush(); }).catch(er => toast(er.message, 'warn')); return; }
+  if (f.dataset.form === 'student') { const name = String(fd.get('name')).trim(); S.addStudent(name, ui.cls).then(r => { ui.newCode = { name, code: r.code, sid: r.id }; Access.fetchKeys(r.id, S.isLive() ? 8 : 1); ui.lastSave = Date.now(); render(); scheduleFlush(); }).catch(er => toast(er.message, 'warn')); return; }
   if (f.dataset.form === 'gr-save') {
     const g = ui.gr; if (!g || (!g.reason && g.v <= 2)) return;
     try { S.addGrade({ sid: g.sid, subj: ui.subj, value: g.v, type: ui.type, reason: g.reason || null, note: String(fd.get('note') || '').trim(), date: ui.gdate || null, topic: (ui.gtopic || '').trim() || null }); } catch (er) { toast(er.message, 'warn'); return; }
@@ -622,7 +628,7 @@ document.addEventListener('submit', async e => {
     if (S.isLive()) { const r = await V.call('lesson_set', { p_class: c && c.id, p_subj: ui.subj, p_date: todayISO(), p_topic: topic, p_hw: hw || null, p_due: hw ? due : null }); if (!r.ok) { toast('Не сохранено: ' + (r.error || ''), 'warn'); return; } }
     S.addLesson({ cls: ui.cls, subj: ui.subj, topic, hw, due }); ui.lesson = false; render(); toast('План урока сохранён', 'ok'); return;
   }
-  if (await Coins.submit(f, fd) || await News.submit(f, fd) || await Un.submit(f, fd) || await Cal.submit(f, fd) || await Reports.submit(f, fd) || await Profile.submit(f, fd)) return;
+  if (await Coins.submit(f, fd) || await News.submit(f, fd) || await Un.submit(f, fd) || await Cal.submit(f, fd) || await Reports.submit(f, fd) || await Profile.submit(f, fd) || await Verify.submit(f, fd) || await Kids.submit(f, fd)) return;
   if (await Auth.submit(f, fd)) return;
   if (await Sched.submit(f, fd)) return;
   if (Archive.submit(f, fd) || Super.submit(f, fd) || Super.dirSubmit(f, fd)) return;
