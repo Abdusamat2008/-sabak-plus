@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SABAK+ 2.0 — ЖАҢЫ ДЕМ</title>
+<meta name="description" content="Версия 2.0 SABAK+ «Жаңы дем 2.0»: QR-удостоверения с проверкой подлинности, ключи доступа при добавлении ученика, несколько детей у одного родителя, новые разделы директора и суперадмина.">
+<link rel="canonical" href="https://sabak-plus.vercel.app/updates/2-0-zhany-dem">
+<meta name="theme-color" content="#F3F5F9">
+<meta property="og:type" content="article"><meta property="og:site_name" content="SABAK+"><meta property="og:title" content="SABAK+ 2.0 — ЖАҢЫ ДЕМ"><meta property="og:description" content="QR-удостоверения, автоматический доступ родителям, несколько детей в одном аккаунте и новые панели управления.">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/chron.css"><link rel="stylesheet" href="/css/chron/2-0-zhany-dem.css">
+</head>
+<body class="ch c20">
+<main id="main">
+<section class="hero" id="hero" aria-label="Жаңы дем 2.0"><div class="col wide">
+ <p class="vline"><b>2.0</b> · ЖАҢЫ ДЕМ 2.0 · <time datetime="2026-12-01">1 декабря 2026</time></p>
+ <h1 class="mega" aria-label="ЖАҢЫ ДЕМ 2.0">ЖАҢЫ ДЕМ 2.0</h1>
+ <p class="sub"><b data-ky="Бир платформа — бардык ролдор">Бир платформа — бардык ролдор</b><span>Одна платформа — все роли</span></p>
+ <p class="story">Версия 2.0 собирает школу в одну систему: у каждого ученика есть удостоверение с QR-кодом, которое учитель может проверить за секунду; при добавлении ученика школа сразу получает ключи для него и родителя; родитель видит только нужное и может привязать нескольких детей; у директора и суперадмина появились новые разделы.</p>
+ <div class="swatch" aria-hidden="true"><i style="--c:#F3F5F9"></i><i style="--c:#FFFFFF"></i><i style="--c:#DDE3EE"></i><i style="--c:#7DA6F5"></i><i style="--c:#1A5BE0"></i><i style="--c:#26385F"></i></div>
+</div></section>
+
+<section class="intro"><div class="col"><h2 data-ky="Удостоверение с QR">Удостоверение, которое можно проверить</h2>
+ <p class="story">В QR-коде нет ни имени, ни телефона, ни фото: только номер и подпись. Учитель сканирует код, система проверяет подпись и показывает карточку ученика, только если он учится в этой же школе. Подделать подпись нельзя, а потерянное удостоверение можно «обнулить»: перевыпущенный QR старый делает недействительным. Каждая проверка записывается в журнал.</p></div></section>
+
+<section class="demo" id="demo" aria-label="Демонстрации"><div class="col wide"><p class="demo-tag">ДЕМО · <span data-ky="симуляция">симуляция, данные вымышленные</span></p>
+ <h2 data-ky="Проверка QR">Что увидит учитель</h2>
+ <p class="story">Выберите, какой QR-код «отсканировал» учитель. Ответы повторяют настоящие правила проверки.</p>
+ <div class="grid"><article class="box wide2"><h3>Проверка удостоверения</h3>
+  <div class="row" id="vsel"><button class="bt" data-k="ok" aria-pressed="true">Настоящий QR своей школы</button><button class="bt ghost" data-k="forged" aria-pressed="false">Подделанный код</button><button class="bt ghost" data-k="other" aria-pressed="false">QR другой школы</button><button class="bt ghost" data-k="old" aria-pressed="false">Старый QR после перевыпуска</button><button class="bt ghost" data-k="student" aria-pressed="false">Проверяет ученик</button></div>
+  <p class="res" id="vres" role="status"></p></article>
+  <article class="box wide2"><h3>Ключи при добавлении ученика</h3>
+  <p class="small">Школа добавляет ученика. Система сразу выдаёт номер, QR и два одноразовых ключа. Постоянных паролей нет: человек сам придумывает пароль при входе по ссылке.</p>
+  <div class="row"><button class="bt" id="addst">Добавить ученика «Айдана Т.»</button></div><p class="res" id="ares" role="status"></p></article></div></div></section>
+
+<section class="feat"><div class="col wide"><h2 data-ky="Версия 2.0де эмне бар">Что вошло в версию 2.0</h2><ul class="fl">
+ <li><b>QR-удостоверение</b> с подписью и проверкой для сотрудников школы</li>
+ <li><b>Сканер и поиск</b> учеников у учителя и директора</li>
+ <li><b>Ключи доступа сразу</b> при добавлении ученика: для него и для родителя</li>
+ <li><b>Родитель:</b> только расписание, домашние задания, предметы и табель</li>
+ <li><b>Несколько детей</b> в одном аккаунте и привязка по ключу школы</li>
+ <li><b>Директор:</b> разделы «Классы», «Предметы», «Посещаемость» с поиском и сортировкой</li>
+ <li><b>Суперадмин:</b> люди школы по ролям, смена роли, письмо для смены пароля, приглашения</li>
+ <li><b>Безопасность:</b> проверки прав на сервере, данные других школ закрыты</li></ul>
+ <p class="story small">Интерфейс остался в спокойном стиле «Жаңы дем», а рабочие механизмы прежних версий сохранены.</p></div></section>
+
+<section class="finale" id="finale" aria-label="Финал"><div class="fin"><p class="q"><b data-ky="Бир платформа — бардык ролдор">«Одна платформа — все роли»</b><br><span>Бир платформа — бардык ролдор</span></p></div></section>
+</main><nav data-chron-end></nav>
+<script type="module">
+import { Chron } from '/js/chron.js';
+Chron.init('2-0-zhany-dem');
+import('/js/chron/2-0-zhany-dem.js').then(m => m.default(Chron));
+</script>
+</body>
+</html>
