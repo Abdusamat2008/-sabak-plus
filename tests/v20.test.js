@@ -46,7 +46,7 @@ ok((await p.textContent('.vf-res')).includes('Карточка ученика'),
 // родитель и ученик не могут проверять
 await p.evaluate(()=>__sabak.S.login('student'));await p.waitForTimeout(400);
 await p.evaluate(t=>{location.hash='#/v/'+t},t0);await p.waitForTimeout(400);
-ok((await p.textContent('main')).includes('только сотрудники школы'),'ученик не может проверять удостоверения');
+{const m=await p.textContent('body');ok(m.includes('Удостоверение подлинное')&&!m.includes('Связаться с родителями'),'ученик видит только открытую проверку, без контактов');}
 // --- автодоступ при добавлении ученика
 await p.evaluate(()=>__sabak.S.login('teacher'));await p.waitForTimeout(500);
 await p.evaluate(()=>{location.hash='#/teacher'});await p.waitForTimeout(400);

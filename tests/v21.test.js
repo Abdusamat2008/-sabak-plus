@@ -22,7 +22,7 @@ ok(await p.$('.vf-par a[href^="tel:"]')!==null,'у родителя есть к�
 // родитель не видит служебную страницу
 await p.evaluate(()=>__sabak.S.login('parent'));await p.waitForTimeout(500);
 await p.evaluate(t=>{location.hash='#/v/'+t},tok);await p.waitForTimeout(500);
-ok(!(await p.textContent('main')).includes('Связаться с родителями')&&(await p.textContent('main')).includes('только сотрудники'),'родитель не открывает карточку по QR');
+{const m=await p.textContent('body');ok(!m.includes('Связаться с родителями')&&m.includes('Удостоверение подлинное'),'родитель видит только открытую проверку');}
 // --- Трафик
 await p.evaluate(()=>__sabak.S.login('super'));await p.waitForTimeout(600);
 await p.evaluate(()=>{location.hash='#/super/traffic'});await p.waitForSelector('svg.kgmap',{timeout:5000});
