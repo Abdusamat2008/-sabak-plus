@@ -28,6 +28,7 @@ import * as IdCard from './idcard.js';
 import * as Backup from './backup.js';
 import * as Profile from './profile.js';
 import * as Verify from './verify.js';
+{ const m = location.pathname.match(/^\/v\/([A-Za-z0-9.\-]+)\/?$/); if (m) history.replaceState(null, '', '/app#/v/' + m[1]); }
 import * as Kids from './kids.js';
 import * as Devices from './devices.js';
 import * as Access from './access.js';
@@ -406,6 +407,7 @@ function suspendedView(u) {
 function view() {
   const st = S.state(), u = st.session, r = route();
   if (u && u.suspended) return suspendedView(u);
+  if (r.startsWith('v/') && !r.startsWith('v/card/') && !Verify.isStaff() && !ui.vfAuth) return Verify.publicPage(r.slice(2));   // открытая проверка по QR: без входа
   if (!u || u.needsProfile || (u.status && u.status !== 'active') || (ui.auth && ui.auth.mode === 'recover-set')) {
     if (!S.isLive() && ui.demoPick && !u) return demoPicker();
     if (r.startsWith('v/')) Verify.remember(r.slice(2));

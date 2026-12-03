@@ -16,7 +16,8 @@ export function group(text, x, y, size) {
   const { n, d } = path(text), k = size / (n + 8);
   return `<g transform="translate(${x} ${y})"><rect width="${size}" height="${size}" rx="6" fill="#fff" stroke="#c9d1dc"/><path transform="translate(${(4 * k).toFixed(2)} ${(4 * k).toFixed(2)}) scale(${k.toFixed(4)})" d="${d}" fill="#10131c" shape-rendering="crispEdges"/></g>`;
 }
-export const link = token => `${location.origin}/#/v/${token}`;
+/** Ссылка в QR: короткий путь /v/<код> (открывается без входа, а в установленном PWA — внутри приложения) */
+export const link = token => `${location.origin}/v/${token}`;
 /** Достаёт токен из ссылки или голого кода */
 export function tokenFrom(raw) {
   let s = String(raw || '').trim();

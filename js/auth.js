@@ -45,7 +45,7 @@ function loginForm(a) {
     <p class="alt"><button type="button" class="link" data-act="auth-mode" data-v="recover">Забыли пароль?</button></p>
     <div class="or"><span>или</span></div>
     <button type="button" class="btn ghost wide" data-act="auth-mode" data-v="register">Создать аккаунт по приглашению</button>
-    <button type="button" class="btn light wide demo-btn" data-act="auth-demo">▶ Посмотреть демо без регистрации</button></form<p class="muted" style="font-size:.85em;text-align:center;margin-top:10px">Проблемы со входом? Напишите в <a href="https://wa.me/996709250243" target="_blank" rel="noopener">WhatsApp +996 709 250 243</a></p></form>`;
+    <button type="button" class="btn light wide demo-btn" data-act="auth-demo">▶ Посмотреть демо без регистрации</button></form<p style="text-align:center;margin-top:10px"><button type="button" class="btn sm" data-act="vf-scan">📷 Проверить удостоверение по QR</button></p><p class="muted" style="font-size:.85em;text-align:center;margin-top:10px">Проблемы со входом? Напишите в <a href="https://wa.me/996709250243" target="_blank" rel="noopener">WhatsApp +996 709 250 243</a></p></form>`;
 }
 
 function regView(a) {

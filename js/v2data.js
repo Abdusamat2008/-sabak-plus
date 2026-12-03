@@ -22,6 +22,13 @@ function extra(s) {
   return { homeroom: hr ? hr.name : null, today: (st.att && st.att[today] && st.att[today][s.id]) || null, parents: (par.length ? par : [{ name: 'Родитель ученика', phone: '+996 700 000 000' }]).slice(0, 3).map(p => ({ name: p.name, phone: p.phone || '+996 700 000 000', relation: p.relation || null })) };
 }
 const DEMO = {
+  verify_public: a => {
+    const tk = String(a.p_token || '').trim().toUpperCase();
+    if (!/^[A-Z0-9-]{9}\.[0-9A-F]{20}$/.test(tk)) return err('bad_token');
+    const s = findByToken(tk);
+    if (!s) return err(S.state().students.some(x => demoNumber(x) === tk.split('.')[0]) ? 'forged' : 'not_found');
+    return { ok: true, valid: true, student: { name: s.name, class: s.cls, number: demoNumber(s) }, school: { name: S.state().school.name.replace(' (демо)', ''), city: S.state().school.city }, year: '2026/2027' };
+  },
   verify_id: a => {
     if (!isStaff()) return err('forbidden');
     const tk = String(a.p_token || '').trim().toUpperCase();
@@ -60,7 +67,7 @@ const DEMO = {
 };
 export async function call(name, args = {}) {
   if (S.isLive()) {
-    try { return await API.rpc(name, args); }
+    try { return await API.rpc(name, args, name === 'verify_public'); }
     catch (e) {
       if (e.network) return err('network');
       if (/Could not find the function|PGRST202|404/.test(e.message + (e.body ? JSON.stringify(e.body) : ''))) return err('not_deployed');
@@ -73,7 +80,7 @@ export async function call(name, args = {}) {
 export const ERR = {
   forbidden: 'Это действие доступно только сотрудникам школы.', bad_token: 'Код выглядит неверно. Он должен быть вида ABCD-EFGH.0123456789ABCDEF0123.', not_found: 'Такого удостоверения нет в системе.',
   forged: 'Подпись не совпала: удостоверение подделано или устарело (QR перевыпущен).', other_school: 'Это удостоверение другой школы. Данные ученика не показываются.', too_many: 'Слишком много проверок за короткое время. Подождите несколько минут.',
-  network: 'Нет связи с сервером. Проверка работает только онлайн.', not_deployed: 'На сервере ещё нет schema_v13: выполните её в Supabase.', auth: 'Войдите в аккаунт сотрудника школы.',
+  network: 'Нет связи с сервером. Проверка работает только онлайн.', not_deployed: 'На сервере ещё нет schema_v15: выполните её в Supabase.', too_many: 'Слишком много проверок подряд. Подождите несколько минут.', auth: 'Войдите в аккаунт сотрудника школы.',
   bad_code: 'Такого ключа нет или он уже недействителен.', expired: 'Срок действия ключа истёк. Попросите школу выдать новый.', used: 'Этот ключ уже использован.', already_linked: 'Этот ребёнок уже привязан к вашему аккаунту.',
   phone_mismatch: 'Ключ привязан к другому номеру телефона.', too_many_children: 'К аккаунту можно привязать не больше 8 детей.',
 };

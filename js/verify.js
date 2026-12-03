@@ -32,6 +32,19 @@ function tools() {
     <form data-form="vf-find" class="vf-row"><label class="fld"><span>Фамилия, имя или номер</span><input name="q" value="${esc(x.q)}" autocomplete="off" minlength="2" aria-label="Поиск ученика"></label><button class="btn" type="submit" ${x.busy ? 'disabled' : ''}>Найти</button></form>
     ${items === null ? '' : x.found && !x.found.ok ? `<p class="errmsg" role="alert">${esc(V2.ERR[x.found.error] || 'Не удалось выполнить поиск')}</p>` : items.length ? `<ul class="vf-list">${items.map(i => `<li><a href="#/v/card/${esc(i.id)}"><b>${esc(i.name)}</b><small>${esc(i.class || '')} · ${esc(i.number)}</small></a></li>`).join('')}</ul>` : '<p class="muted">Никого не нашли. Проверьте написание.</p>'}</div>`;
 }
+/** Открытая страница по QR: видна всем, без входа. Только подлинность, ФИО, класс, школа, номер. */
+export function publicPage(arg) {
+  const tk = Qr.tokenFrom(arg), r = load('p:' + tk, () => V2.call('verify_public', { p_token: tk }));
+  const u = S.state().session, staffHint = !u;
+  let body;
+  if (r === 'loading') body = '<div class="card vf-res"><p class="muted">Проверяем удостоверение…</p></div>';
+  else if (!r.ok) body = `<div class="card vf-res bad" role="alert"><div class="vf-ic" aria-hidden="true">✕</div><div><b>Удостоверение не подтверждено</b><p>${esc(r.msg || V2.ERR[r.error] || 'Ошибка проверки')}</p></div></div>`;
+  else body = `<div class="card vf-res good" role="status"><div class="vf-ic" aria-hidden="true">✓</div><div class="vf-body"><b>Удостоверение подлинное</b>
+    <div class="vf-who">${avatar({ name: r.student.name }, 72)}<dl><dt>ФИО</dt><dd>${esc(r.student.name)}</dd><dt>Класс</dt><dd>${esc(r.student.class || '—')}</dd><dt>Школа</dt><dd>${esc(r.school.name)}${r.school.city ? ', ' + esc(r.school.city) : ''}</dd><dt>Номер</dt><dd><code>${esc(r.student.number)}</code></dd>${r.year ? `<dt>Учебный год</dt><dd>${esc(r.year)}</dd>` : ''}</dl></div>
+    <p class="muted small">Это открытая проверка: показаны только подлинность и основные данные. Сверьте фотографию с самим удостоверением.</p></div></div>`;
+  const staff = staffHint ? `<p class="muted small" style="text-align:center">Вы сотрудник школы? <button class="link" data-act="vf-login" data-tk="${esc(tk)}">Войдите</button>, чтобы увидеть полную карточку.</p>` : '';
+  return `<main class="vf-pub"><div class="vf-pubtop"><img src="/img/logo-mark-96.png" alt="" width="40" height="40"><b>SABAK+</b><span class="muted">проверка школьного удостоверения</span></div>${body}<p style="text-align:center"><button class="btn" data-act="vf-scan">📷 Сканировать другой QR</button></p>${staff}<p class="muted small" style="text-align:center"><a href="/">О платформе SABAK+</a></p></main>`;
+}
 export function page(arg) {
   if (!isStaff()) return `${head('Проверка удостоверения', 'для сотрудников школы', '')}<div class="card empty"><p>Проверять удостоверения могут только сотрудники школы. Войдите в аккаунт учителя или администрации.</p></div>`;
   let res = '';
@@ -39,7 +52,8 @@ export function page(arg) {
   else if (arg) { const tk = Qr.tokenFrom(arg); res = resultCard(load('v:' + tk, () => V2.call('verify_id', { p_token: tk })), 'verify'); }
   return `${head('Проверка удостоверения', 'QR-код и поиск ученика', '')}${res}${tools()}`;
 }
-export async function act(a) {
+export async function act(a, el) {
+  if (a === 'vf-login') { remember(el.dataset.tk); ui.vfAuth = true; rerender(); return true; }
   if (a === 'vf-scan') {
     try { await Qr.scan(tk => { delete cache['v:' + tk]; go('v/' + tk); }); } catch (e) { toast(e.message, 'warn'); }
     return true;
@@ -60,4 +74,4 @@ export async function submit(f, fd) {
 /** Если человек открыл QR-ссылку до входа — после входа вернуть его на проверку */
 export const PEND = 'sabak.pendv';
 export function remember(token) { try { sessionStorage.setItem(PEND, token); } catch {} }
-export function takePending() { try { const v = sessionStorage.getItem(PEND); if (v) sessionStorage.removeItem(PEND); return v; } catch { return null; } }
+export function takePending() { try { const v = sessionStorage.getItem(PEND); if (v) { sessionStorage.removeItem(PEND); ui.vfAuth = false; } return v; } catch { return null; } }
