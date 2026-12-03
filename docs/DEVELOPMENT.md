@@ -146,3 +146,9 @@ Supabase → SQL Editor → вставить **весь** файл `supabase/sch
 - `schema_v14.sql` (после v13): `_student_extra` (посещаемость сегодня, куратор, родители) в `verify_id`/`staff_student_card`; таблицы `user_devices`/`device_events` (RLS без политик), `device_seen`, `my_devices`, `super_traffic`. Тесты: `supabase/tests_v14.sql` (запускать сразу после `tests_v13.sql`).
 - `api/geo.js` — город/страна из заголовков Vercel (IP не читается и не хранится). `js/devices.js` — разбор User-Agent и отправка `device_seen` после входа. `js/kgmap.js` — контур Кыргызстана (Natural Earth, public domain) и проекция.
 - Суперадмин → «Трафик»: карта, часы, дни, устройства, последние входы — без имён и почты.
+
+## 2.0.2: открытая проверка по QR
+- `schema_v15.sql` (после v14): `verify_public(token)` доступна без входа (anon). Отдаёт только подлинность, ФИО, класс, школу, номер, учебный год; без фото, посещаемости, контактов. Лимиты 40 на ученика и 600 общих за 10 минут, всё пишется в `id_verify_log` (actor = null).
+- QR теперь содержит `/v/<код>`; Vercel `rewrites` → `app.html`, `app.js` переписывает путь в `#/v/<код>`. Старые QR (`/#/v/…`) перенаправляет `js/site.js`.
+- Манифест: `id`, `handle_links: preferred`, `launch_handler: navigate-existing` — установленное PWA перехватывает такие ссылки (Chrome/Edge; Safari на iOS открывает ссылки только в браузере — это ограничение системы).
+- Сотрудник после входа видит полную карточку (`verify_id`), остальные — открытую.
