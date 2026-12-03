@@ -29,3 +29,15 @@ select public.super_traffic(7) -> 'places' -> 0 ->> 'city' as top_city;
 select not (public.super_traffic(7)::text ~* '(full_name|Учитель|Директор|@x|email|full_name|[0-9]{3} [0-9]{3})') as traffic_has_no_personal_data;
 reset role;
 select count(*) = 0 as no_direct_table_access from information_schema.role_table_grants where table_name in ('user_devices','device_events') and grantee in ('anon','authenticated');
+
+\echo ===== v15: открытая проверка без входа
+reset role; select public._qr_token('10000000-0000-0000-0000-000000000001') as tk2 \gset
+set role anon;
+select (public.verify_public(:'tk2') -> 'student' ->> 'name') is not null as anon_sees_name;
+select not (public.verify_public(:'tk2')::text ~* 'photo|parents|today|phone|grade|extra|birth') as anon_gets_no_private_fields;
+select public.verify_public('ABCD-EFGH.00000000000000000000') ->> 'error' as unknown_token;
+select public.verify_public(split_part(:'tk2', '.', 1) || '.00000000000000000000') ->> 'error' = 'forged' as forged_rejected;
+select public.verify_public('<script>') ->> 'error' = 'bad_token' as garbage_rejected;
+do $$ begin perform 1 from public.students limit 1; raise notice 'FAIL anon_cannot_read_students'; exception when insufficient_privilege then raise notice 'ok anon_cannot_read_students'; end $$;
+reset role;
+select count(*) >= 2 as public_checks_logged from public.id_verify_log where actor is null;
