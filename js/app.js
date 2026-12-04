@@ -100,7 +100,7 @@ function shell(content) {
   const me = S.state().students.find(s => s.id === u.id);
   return `
   <header class="top">
-    <a class="brand" href="#/${u.role}" aria-label="SABAK+"><img class="bm" src="/img/logo-mark-96.png" alt="" width="30" height="30">SABAK<b>+</b></a>
+    <a class="brand" href="${S.isLive() ? '/' : '#/' + u.role}" aria-label="${S.isLive() ? 'SABAK+ — на главную страницу' : 'SABAK+'}"><img class="bm" src="/img/logo-mark-96.png" alt="" width="30" height="30">SABAK<b>+</b></a>
     <nav class="nav${many ? ' many' : ''}" aria-label="Навигация">${items}</nav>
     <div class="tools">
       ${netPill()}

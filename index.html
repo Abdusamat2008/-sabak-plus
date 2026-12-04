@@ -11,7 +11,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="SABAK+"><meta property="og:title" content="SABAK+ — электронный дневник для школ Кыргызстана"><meta property="og:description" content="SABAK+ — электронный дневник: оценки без задержек, понятный расчёт четвертной, расписание как в бумажном дневнике, работа без интернета. Попробуйте демо."><meta property="og:url" content="https://sabak-plus.vercel.app/"><meta property="og:image" content="https://sabak-plus.vercel.app/og.png">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/pages.css"><link rel="stylesheet" href="/css/landing-zhd.css">
+<link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/pages.css"><link rel="stylesheet" href="/css/landing-zhd.css"><link rel="stylesheet" href="/css/icons.css"><link rel="stylesheet" href="/css/home.css">
 <link rel="preload" href="/fonts/oswald-700.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -33,27 +33,40 @@
   <a class="logo" href="/" aria-label="SABAK+ — на главную"><img src="/img/logo-mark-96.png" alt="" width="30" height="30">SABAK<b>+</b></a>
   <nav id="menu" aria-label="Разделы"><a href="/features">Возможности</a><a href="/how">Как работает</a><a href="/roles">Для кого</a><a href="/safety">Безопасность</a><a href="/connect">Школам</a><a href="/faq">Вопросы</a><a class="menu-cta" href="/connect">Оставить заявку</a></nav>
   <div class="navbtns"><a class="pill alt" href="/app?demo=1">Демо</a><a class="pill" href="/app">Попробовать</a></div>
-  <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><span class="b-menu"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="b-close"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></span></button>
 </header>
 <main id="main">
-<section class="hero simple" id="hero"><div class="hero-in">
+<section class="hero home-hero" id="hero"><div class="hero-in">
   <p class="eyebrow">Электронный дневник для школ Кыргызстана</p>
   <h1 class="mega">Дневник, <span class="grad">который не мешает</span> учиться.</h1>
   <p class="lead">Оценки без задержек, понятно за что каждая, расписание как в бумажном дневнике. Работает на телефоне и даже без интернета.</p>
-  <div class="cta"><a class="btn primary" href="/app">Попробовать <span aria-hidden="true">→</span></a><a class="btn alt" href="/app?demo=1">Демо</a></div>
+  <div class="cta"><a class="btn primary" href="/app">Попробовать <svg class="ui-icon btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="btn alt" href="/app?demo=1">Демо</a></div>
   <p class="cta2"><a class="btn line" href="/connect">Подключить школу</a></p>
-</div></section>
+</div>
+<div class="hp-stage" aria-hidden="true"><div class="hp-phone"><div class="hp-top"><b>Журнал · 9А</b><span>Математика</span></div>
+  <div class="hp-card"><div><b>Алия К.</b><span class="hp-g g5">5</span><span class="hp-g g5">5</span><span class="hp-g g4">4</span><span class="hp-g g5">5</span></div><i class="hp-tag ok">стабильно</i></div>
+  <div class="hp-card"><div><b>Бекзат М.</b><span class="hp-g g3">3</span><span class="hp-g g4">4</span></div><i class="hp-tag n">Н</i></div>
+  <div class="hp-card"><div><b>Айдана С.</b><span class="hp-g g5">5</span><span class="hp-g g5">5</span><span class="hp-g g5">5</span></div><i class="hp-tag ok">отлично</i></div>
+</div></div></section>
 
-<section class="sec"><div class="wrap">
+<section class="sec"><div class="wrap split">
+  <div><h2 class="h2">Оценки в одно касание</h2><p class="lead">Класс, ученик, оценка. Крупные кнопки, подсказки, автосохранение и откат одним нажатием. Никаких лишних экранов.</p></div>
   <div class="trio">
-    <article class="tile"><span class="ic">📊</span><h3>Понятные оценки</h3><p>Видно каждую оценку и как получилась итоговая. Контрольная весит вдвое больше.</p></article>
-    <article class="tile"><span class="ic">🗓️</span><h3>Расписание и задания</h3><p>Уроки, домашние задания и посещаемость в одном месте, как в бумажном дневнике.</p></article>
-    <article class="tile"><span class="ic">📶</span><h3>Работает без интернета</h3><p>Если связь пропала, изменения сохранятся и отправятся сами.</p></article>
+    <article class="tile"><span class="ic"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V7m5 9V4"/></svg></span><h3>Понятные оценки</h3><p>Видно каждую оценку и как получилась итоговая. Контрольная весит вдвое больше.</p></article>
+    <article class="tile"><span class="ic"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></svg></span><h3>Расписание и задания</h3><p>Уроки, домашние задания и посещаемость в одном месте, как в бумажном дневнике.</p></article>
+    <article class="tile"><span class="ic"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M9 16a5 5 0 0 1 6 0M12 20h.01"/></svg></span><h3>Работает без интернета</h3><p>Если связь пропала, изменения сохранятся и отправятся сами.</p></article>
   </div>
 </div></section>
 
 <section class="sec light"><div class="wrap">
-  <h2 class="h2">Узнать больше</h2>
+  <h2 class="h2">Установка за минуту</h2>
+  <div class="inst">
+    <div><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><b>Телефон</b><span>Откройте сайт и добавьте на экран «Домой»</span></div>
+    <div><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg><b>Компьютер</b><span>Установите как приложение из браузера</span></div>
+    <div><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><b>Без магазинов</b><span>Не нужен App Store или Google Play</span></div>
+    <div><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5M12 15l-3.5 6M12 15l3.5 6"/></svg><b>Для всех</b><span>Крупный шрифт и режим для слабовидящих</span></div>
+  </div>
+  <h2 class="h2 mt">Узнать больше</h2>
   <div class="linkgrid">
     <a class="lk" href="/how"><b>Как это работает</b><span>Шесть шагов и калькулятор оценки</span></a>
     <a class="lk" href="/features"><b>Возможности</b><span>Аналитика, расписание, два языка</span></a>
@@ -63,7 +76,7 @@
     <a class="lk" href="/about"><b>О проекте</b><span>Зачем сделан SABAK+</span></a>
   </div>
 </div></section>
-<section class="sec cta-end"><div class="wrap"><h2 class="h2">Попробуйте — это займёт десять секунд.</h2><div class="cta"><a class="btn primary xl" href="/app">Попробовать <span aria-hidden="true">→</span></a><a class="btn alt xl" href="/app?demo=1">Открыть демо</a></div></div></section>
+<section class="sec cta-end"><div class="wrap"><h2 class="h2">Попробуйте — это займёт десять секунд.</h2><div class="cta"><a class="btn primary xl" href="/app">Попробовать <svg class="ui-icon btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="btn alt xl" href="/app?demo=1">Открыть демо</a></div></div></section>
 </main>
 <footer class="foot"><div class="wrap"><div class="logo">SABAK<b>+</b></div><p>Электронный дневник для школ Кыргызстана · Бишкек</p><p>Создатель: muradil.ovv · Abdusamat Muradil</p><p><a href="/app?demo=1">Демо</a> · <a href="/app">Войти</a> · <a href="/about">О проекте</a> · <a href="/updates">Хроника</a> · <a href="/privacy">Конфиденциальность</a></p></div></footer>
 <script src="/js/site.js" defer></script>
