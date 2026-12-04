@@ -1,0 +1,27 @@
+/* Главная в структуре Али («телефон + журнал», оценки в одно касание), цвета «Жаңы дем» */
+.home-hero{min-height:auto;padding:128px max(22px,calc(50% - 540px)) 72px;background:linear-gradient(180deg,#EAF0FF 0%,var(--bg) 100%);grid-template-columns:1.05fr .95fr}
+.home-hero .hero-in{transform:none;opacity:1}
+.home-hero .mega{color:var(--fg)}
+.btn-ic{width:1.1em;height:1.1em;transition:transform .3s}.btn.primary:hover .btn-ic{transform:translateX(4px)}
+.hp-stage{display:flex;justify-content:center;perspective:1200px}
+.hp-phone{width:min(300px,78vw);background:#fff;border:8px solid #1B2740;border-radius:36px;padding:16px 14px 20px;box-shadow:0 30px 60px rgba(27,39,64,.22);transform:rotateY(-12deg) rotateX(6deg) rotate(3deg);transition:transform .6s}
+.hp-stage:hover .hp-phone{transform:rotate(0)}
+.hp-top{display:flex;flex-direction:column;margin-bottom:12px}.hp-top b{font-size:.78rem;color:var(--blue)}.hp-top span{font-size:1.25rem;font-weight:700;color:var(--fg)}
+.hp-card{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:9px}
+.hp-card b{display:block;font-size:.88rem;margin-bottom:6px;color:var(--fg)}
+.hp-g{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:4px;border-radius:8px;font-weight:700;font-size:.85rem;background:#E7F5EC;color:#1E7A45}.hp-g.g4{background:#E9F0FF;color:var(--blue)}.hp-g.g3{background:#FFF1DC;color:#9A5B00}
+.hp-tag{font-style:normal;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px;background:#E7F5EC;color:#1E7A45;white-space:nowrap}.hp-tag.n{background:#FBE5E5;color:#B3261E}
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
+.split .trio{grid-template-columns:1fr}
+.tile .ic .ui-icon{width:32px;height:32px;color:var(--blue)}.tile:hover .ic{transform:none}
+.inst{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 8px}
+.inst>div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.inst .ui-icon{width:30px;height:30px;color:var(--blue)}.inst b{color:var(--fg)}.inst span{color:var(--mut);font-size:.9rem}
+.mt{margin-top:48px}
+/* бургер: иконки меню/закрыть */
+.burger i{display:none}.burger .ui-icon{width:22px;height:22px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--fg)}
+.burger .b-close{display:none}.nav.open .b-menu{display:none}.nav.open .b-close{display:block}
+.burger span{display:block;position:absolute;inset:0}
+@media(max-width:860px){.home-hero{grid-template-columns:1fr;padding-top:96px}.split{grid-template-columns:1fr}.inst{grid-template-columns:1fr 1fr}.hp-stage{margin-top:18px}}
+@media(max-width:430px){.inst{grid-template-columns:1fr}.home-hero{padding:88px 18px 40px}}
+.home-hero .mega{font-size:clamp(2.4rem,6vw,4.6rem);margin-bottom:18px}.home-hero .lead{max-width:34em;margin-bottom:22px}

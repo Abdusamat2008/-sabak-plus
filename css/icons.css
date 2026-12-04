@@ -1,0 +1,6 @@
+/* Система иконок SABAK+ (пакет Али): SVG наследуют цвет текста, размер — от шрифта */
+.ui-icon{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block}
+.sabak-glyph{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle}
+.sabak-glyph .ui-icon{width:1.15em;height:1.15em;vertical-align:0}
+.tile .ic .ui-icon,.ic .ui-icon{width:1.6em;height:1.6em}
+@media(forced-colors:active){.ui-icon{stroke:CanvasText}}
