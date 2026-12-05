@@ -6,7 +6,7 @@ const tok=await (async()=>{const p=await b.newPage();await p.goto('http://localh
 const ctx=await b.newContext({serviceWorkers:'block'});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://localhost:8765/app.html?demo=1');await p.waitForTimeout(800);await p.evaluate(t=>{location.hash='#/v/'+t},tok[0]);await p.waitForTimeout(1000);
 let tx=await p.textContent('body');
-ok(tx.includes('Удостоверение подлинное')&&tx.includes(tok[1]),'без входа видно подлинность и ФИО');
+ok(tx.includes('Подлинное удостоверение')&&tx.includes(tok[1]),'без входа видно подлинность и ФИО');
 ok(!tx.includes('Связаться с родителями')&&!tx.includes('Сегодня в школе'),'без входа нет контактов и посещаемости');
 ok(await p.$('[data-act=vf-login]')!==null,'есть кнопка входа для сотрудников');
 // 2) подделка
@@ -16,7 +16,7 @@ ok((await p.textContent('body')).includes('не подтверждено'),'не
 await p.route('**/v/**',r=>r.fulfill({status:200,contentType:'text/html',body:require('fs').readFileSync('app.html','utf8')}));
 await p.goto('http://localhost:8765/v/'+tok[0]);await p.waitForTimeout(1200);
 console.log(p.url());ok(p.url().includes('/app#/v/'),'/v/<код> переписан в #/v/');
-ok((await p.textContent('body')).includes('Удостоверение подлинное'),'страница по /v/ открывается без входа');
+ok((await p.textContent('body')).includes('Подлинное удостоверение'),'страница по /v/ открывается без входа');
 // 4) staff после входа видит полную карточку
 await p.goto('http://localhost:8765/app.html?demo=1');await p.waitForTimeout(800);await p.evaluate(()=>__sabak.S.login('teacher'));await p.waitForTimeout(400);
 await p.evaluate(t=>{location.hash='#/v/'+t},tok[0]);await p.waitForTimeout(700);
