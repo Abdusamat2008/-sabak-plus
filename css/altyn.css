@@ -1,0 +1,26 @@
+/* Алтын 2.2: золотая монета, тёмная «банковская» карточка с гильоше-узором, скрытие баланса */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mb-card{background:radial-gradient(120% 140% at 0% 0%,#223B73 0%,#14234A 55%,#0C1630 100%);color:#F4F7FF;border-radius:24px;padding:18px 20px 14px;box-shadow:0 18px 40px rgba(12,22,48,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.mb-card::after{display:none}
+.mb-guil{position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-radial-gradient(circle at 100% 0%,rgba(242,183,43,.14) 0 1px,transparent 1px 9px);-webkit-mask-image:linear-gradient(200deg,#000,transparent 70%);mask-image:linear-gradient(200deg,#000,transparent 70%)}
+.mb-top,.mb-bal-row,.mb-sub,.mb-shake{position:relative;z-index:1}
+.mb-name{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.02em;color:#FFE19A}
+.mb-chip{width:26px;height:19px;border-radius:5px;background:linear-gradient(135deg,#FFE9A8,#D79A12);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 -6px 0 -3px rgba(0,0,0,.12)}
+.mb-eye{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;min-width:96px;min-height:36px;padding:6px 16px;font-weight:700;letter-spacing:.01em}
+.mb-eye:hover{background:rgba(255,255,255,.24)}.mb-eye[aria-pressed=true]{background:#F2B72B;color:#2B1B00;border-color:#F2B72B}
+.mb-coin{width:72px;height:72px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:coinsw 7s ease-in-out infinite}
+.mb-bal{font:700 3.2rem/1 var(--head,Inter,system-ui);letter-spacing:-.01em;background:linear-gradient(180deg,#FFF3C8,#F2B72B 85%);-webkit-background-clip:text;background-clip:text;color:transparent;min-height:1em}
+.mb-bal span{font:600 1rem var(--body,Inter,system-ui);-webkit-text-fill-color:#FFE19A;opacity:.9}
+.mb-mask{letter-spacing:.12em;-webkit-text-fill-color:#FFE19A}
+.mb-sub{margin-top:2px;color:#D3DDF5}.mb-sub b{color:#fff}
+.mb-shake{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:.8rem;color:#B9C6E6;cursor:pointer}
+.mb-shake input{width:18px;height:18px;accent-color:#F2B72B;flex:none}
+.mb-card small{color:#B9C6E6}
+.mb-quick .qi{background:linear-gradient(135deg,#1A3FB5,#2352D8)}
+.pin-box .mb-form{max-width:320px}.mb-pinlink{text-align:center;margin:10px 0}
+.mb-bonus{display:flex;justify-content:space-between;align-items:center;gap:12px;border-color:#F2B72B;background:linear-gradient(120deg,rgba(242,183,43,.14),transparent)}.mb-bonus p{margin:2px 0 0}
+.eco .kpis{margin:10px 0}
+html[data-contrast=dark] .mb-card,html[data-contrast=yb] .mb-card,html[data-contrast=hcl] .mb-card{background:#0A0A0A;color:#fff}
+html[data-contrast=dark] .mb-bal,html[data-contrast=yb] .mb-bal,html[data-contrast=hcl] .mb-bal{background:none;color:#fff;-webkit-text-fill-color:#fff}
+@media(max-width:420px){.mb-bal{font-size:2.6rem}}
+@media(prefers-reduced-motion:reduce){.mb-coin{animation:none}}

@@ -218,3 +218,8 @@ html[data-contrast=hcl] .rx.mine,html[data-contrast=hcl] .un-btn.hot,html[data-c
 html[data-contrast=yb] .un-wrap a,html[data-contrast=yb] .un-wrap .uname{color:var(--ui)!important;text-decoration:underline}
 html[data-contrast=hcl] .un-tabs button.on,html[data-contrast=yb] .un-tabs button.on,html[data-contrast=dark] .un-tabs button.on{box-shadow:inset 0 0 0 2px var(--ua);font-weight:800}
 html[data-contrast=hcl] .un-tabs,html[data-contrast=yb] .un-tabs{background:transparent}
+/* Мой покой, серия визитов */
+.calm summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center}.calm .chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.88rem}.calm input{margin-top:3px;flex:none}
+.calm-off{text-align:center;padding:36px 20px}.calm-off h2{display:flex;gap:8px;justify-content:center;align-items:center}.calm-off .un-btn{margin:6px 4px 0}
+.un-streak{align-self:center;padding:3px 12px;border-radius:99px;background:var(--us);font-size:.8rem;font-weight:700;white-space:nowrap}
+.un-nocount .rx b,.un-nocount .rx small,.un-nocount .act b,.un-nocount .rx .n{display:none}
