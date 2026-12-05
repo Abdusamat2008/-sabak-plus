@@ -142,16 +142,64 @@ function coinItemAdd(a) {
   const id = 'c_' + nid(); D().coins.items.push({ id, ru: a.p_ru.trim(), ky: a.p_ru.trim(), emoji: a.p_emoji || '🎁', descr: a.p_descr || '', price: a.p_price, kind: 'perk', approver: a.p_approver || 'teacher', needs_reason: false, limit_n: 1, limit_days: 14, enabled: true });
   save(); return { ok: true, id };
 }
+// безопасность Алтына (демо повторяет серверные правила: PIN, лимиты, ключ повтора)
+const SEC = () => { const c = D().coins; return c.sec || (c.sec = { pins: {}, idem: {}, audit: [] }); };
+const PIN_WEAK = ['1234', '12345', '123456', '4321', '0123', '1212', '2580'];
+const pinProblem = p => !/^\d{4,6}$/.test(p || '') ? 'pin_format' : (/^(.)\1+$/.test(p) || PIN_WEAK.includes(p)) ? 'pin_weak' : null;
+function pinCheck(uid, pin) {
+  const rec = SEC().pins[uid]; if (!rec) return err('need_pin');
+  if (rec.until && Date.parse(rec.until) > Date.now()) return { ok: false, error: 'pin_locked', until: rec.until };
+  if (!pin || rec.pin !== pin) { rec.fails = (rec.fails || 0) + 1; if (rec.fails >= 5) rec.until = new Date(Date.now() + 15 * 60e3).toISOString(); save(); return { ok: false, error: 'pin_wrong', left: Math.max(0, 5 - rec.fails) }; }
+  rec.fails = 0; rec.until = null; return null;
+}
+function coinPinSet(a) {
+  const u = sess(); if (u.role !== 'student') return err('forbidden'); const bad = pinProblem(a.p_pin); if (bad) return err(bad);
+  const rec = SEC().pins[u.id]; if (rec) { const c = pinCheck(u.id, a.p_old); if (c) return c; }
+  SEC().pins[u.id] = { pin: a.p_pin, fails: 0, until: null }; save(); return { ok: true };
+}
+const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+function coinExtra() {
+  const u = sess(); if (u.role !== 'student') return err('forbidden');
+  const L = ledger(u.id), bal = balance(u.id), last = L.filter(l => l.kind === 'bonus').map(l => Date.parse(l.at)).sort().pop();
+  const amt = bal >= 20 ? Math.min(6, Math.max(1, Math.floor(bal * 0.05))) : 0, early = last && last > Date.now() - 7 * 864e5, rec = SEC().pins[u.id];
+  return { ok: true, has_pin: !!rec, locked_until: rec && rec.until && Date.parse(rec.until) > Date.now() ? rec.until : null,
+    bonus: { amount: amt, available: amt > 0 && !early, min_balance: 20, next_at: early ? new Date(last + 7 * 864e5).toISOString() : null },
+    sent_today: -L.filter(l => l.kind === 'transfer_out' && Date.parse(l.at) >= dayStart()).reduce((x, l) => x + l.delta, 0), day_limit: 60, per_transfer: 30 };
+}
+function coinBonusClaim() {
+  const u = sess(), x = coinExtra(); if (!x.ok) return x;
+  if (!x.bonus.available) return err(x.bonus.amount === 0 ? 'bonus_low' : 'bonus_early');
+  ledger(u.id).push({ id: nid(), delta: x.bonus.amount, kind: 'bonus', note: 'Бонус за сбережения', at: nowIso() }); save();
+  return { ok: true, amount: x.bonus.amount, balance: balance(u.id) };
+}
 function coinTransfer(a) {
-  const u = sess(), th = D().th, me = th.profiles[u.id]; if (u.role !== 'student') return err('forbidden'); if (!me) return err('need_profile');
+  const u = sess(), th = D().th, me = th.profiles[u.id]; if (u.role !== 'student') return err('forbidden');
+  const sec = SEC(); if (a.p_key && sec.idem[u.id + ':' + a.p_key]) return { ...sec.idem[u.id + ':' + a.p_key], replayed: true };
+  if (!me) return err('need_profile');
   if (!a.p_amount || a.p_amount < 1 || a.p_amount > 30) return err('amount');
+  const pc = pinCheck(u.id, a.p_pin); if (pc) return pc;
   const to = Object.entries(th.profiles).find(([, p]) => p.username.toLowerCase() === String(a.p_username || '').trim().toLowerCase());
   if (!to) return err('no_user'); if (to[0] === u.id) return err('self');
+  const outs = ledger(u.id).filter(l => l.kind === 'transfer_out');
+  if (outs.filter(l => Date.parse(l.at) > Date.now() - 36e5).length >= 5) return err('too_fast');
+  if (outs.filter(l => Date.parse(l.at) >= dayStart() && l.note === 'Перевод @' + to[1].username).length >= 3) return err('same_user_limit');
+  if (-outs.filter(l => Date.parse(l.at) >= dayStart()).reduce((x, l) => x + l.delta, 0) + a.p_amount > 60) return err('day_limit');
   if (balance(u.id) < a.p_amount) return err('no_funds');
   ledger(u.id).push({ id: nid(), delta: -a.p_amount, kind: 'transfer_out', note: 'Перевод @' + to[1].username, at: nowIso() });
   ledger(to[0]).push({ id: nid(), delta: a.p_amount, kind: 'transfer_in', note: 'Перевод от @' + me.username, at: nowIso() });
-  save(); return { ok: true, balance: balance(u.id) };
+  const res = { ok: true, balance: balance(u.id) }; if (a.p_key) sec.idem[u.id + ':' + a.p_key] = res;
+  save(); return res;
 }
+function coinEconomy() {
+  const c = D().coins, st = S.state(), wk = Date.now() - 7 * 864e5; st.students.forEach(s => ledger(s.id));
+  const all = Object.values(c.ledger).flat(), bals = st.students.map(s => Math.max(0, balance(s.id))).sort((x, y) => y - x), supply = bals.reduce((x, y) => x + y, 0);
+  return { ok: true, supply, holders: bals.filter(x => x > 0).length,
+    minted_7d: all.filter(l => l.delta > 0 && !['transfer_in', 'refund'].includes(l.kind) && Date.parse(l.at) > wk).reduce((x, l) => x + l.delta, 0),
+    burned_7d: -all.filter(l => l.kind === 'spend' && Date.parse(l.at) > wk).reduce((x, l) => x + l.delta, 0),
+    transfers_7d: all.filter(l => l.kind === 'transfer_out' && Date.parse(l.at) > wk).length,
+    top3_share: supply ? Math.round(bals.slice(0, 3).reduce((x, y) => x + y, 0) * 100 / supply) : 0, failed_pin_24h: 0, chain: all.length };
+}
+const coinVerifyChain = () => ({ ok: true, checked: Object.values(D().coins.ledger).flat().length, broken: 0, intact: true });
 
 // ---------- новости (демо) ----------
 const visNews = (n, u) => n.platform || n.audience === 'all' || (n.audience === 'staff' && ['teacher', 'admin', 'deputy', 'director'].includes(u.role)) || (n.audience === 'students' && (u.role === 'student' || ['teacher', 'admin', 'deputy', 'director'].includes(u.role))) || (n.audience === 'parents' && (u.role === 'parent' || ['admin', 'deputy', 'director', 'teacher'].includes(u.role))) || n.audience.startsWith('class:') || ['admin', 'deputy', 'director'].includes(u.role);
@@ -324,7 +372,7 @@ export function superNewsPost(a) { if ((a.p_title || '').trim().length < 3) retu
 function lessonSet() { return { ok: true }; }
 
 const DEMO = {
-  coin_state: coinState, coin_request: coinRequest, coin_cancel: coinCancel, coin_staff: coinStaff, coin_decide: coinDecide, coin_award: coinAward, coin_award_class: coinAwardClass, coin_admin: coinAdmin, coin_item_set: coinItemSet, coin_item_add: coinItemAdd, coin_transfer: coinTransfer,
+  coin_state: coinState, coin_pin_set: coinPinSet, coin_extra: coinExtra, coin_bonus_claim: coinBonusClaim, coin_economy: coinEconomy, coin_verify_chain: coinVerifyChain, coin_request: coinRequest, coin_cancel: coinCancel, coin_staff: coinStaff, coin_decide: coinDecide, coin_award: coinAward, coin_award_class: coinAwardClass, coin_admin: coinAdmin, coin_item_set: coinItemSet, coin_item_add: coinItemAdd, coin_transfer: coinTransfer,
   news_list: newsList, news_edit: newsEdit, news_post: newsPost, news_set: newsSet, news_read: newsRead, super_news_post: superNewsPost,
   th_username_check: a => { const bad = thOk(); if (bad) return bad; const e = usernameOk(a.p_name, sess().id); return { ok: true, available: !e, reason: e }; },
   th_me: thMe, th_profile_save: thProfileSave, th_cover_set: a => { const p = D().th.profiles[sess().id]; if (!p) return err('need_profile'); p.cover = a.p_path; save(); return { ok: true }; },

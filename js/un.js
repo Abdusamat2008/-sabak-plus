@@ -64,6 +64,7 @@ const richText = body => esc(body).replace(/\n/g, '<br>').replace(TAGRE, (m, pre
 const IC = {
   camera: '<path d="M4 8h3l1.500-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>', poll: '<path d="M5 20V10M12 20V4M19 20v-7"/>', mask: '<path d="M4 6c5-2 11-2 16 0v5c0 5-4 8-8 9-4-1-8-4-8-9z"/><path d="M8 11h2M14 11h2M9.500 15c1.500 1 3.500 1 5 0"/>',
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.500 14c1 1.500 2 2 3.500 2s2.500-.500 3.500-2M9 9.500h.01M15 9.500h.01"/>', plus: '<path d="M12 6v12M6 12h12"/>', comment: '<path d="M4 5h16v11H9l-5 4z"/>', repost: '<path d="M4 11V9a3 3 0 0 1 3-3h11l-3-3M20 13v2a3 3 0 0 1-3 3H6l3 3"/>',
+  coin: '<circle cx="12" cy="12" r="8.500"/><path d="M8 16l4-8 4 8M9.500 13.500h5"/>', moon: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',
   share: '<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', bookmark: '<path d="M6 4h12v17l-6-4-6 4z"/>', flag: '<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>', trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
   edit: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', palette: '<path d="M12 4a8 8 0 1 0 0 16c1.500 0 2-1 1.500-2s0-2 1.500-2h2a3 3 0 0 0 3-3c0-5-3.500-9-8-9z"/><path d="M8 11h.01M11 8h.01M15 9h.01"/>',
   reply: '<path d="M10 8L4 13l6 5v-3.500c5 0 8 1.500 10 4.500-.500-6-4-9.500-10-9.500z"/>', quote: '<path d="M6 17c0-4 1-7 4-9M14 17c0-4 1-7 4-9"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500"/>',
@@ -98,7 +99,7 @@ function mast(M) {
   const bars = Array.from({ length: 13 }, (_, i) => `<i style="--i:${i};--h:${[.35, .6, .85, .5, 1, .65, .4][i % 7]}"></i>`).join('');
   const th = Object.entries(VIEW_THEMES).map(([k, [n, b, a]]) => `<button class="vt ${x.uth === k ? 'on' : ''}" data-act="un-vtheme" data-v="${k}" role="radio" aria-checked="${x.uth === k}"><span class="sw" style="background:${b};--a:${a}"></span>${n}</button>`).join('');
   return `<header class="un-mast"><a class="un-logo" href="#/${base()}/un" aria-label="Үн — лента школы"><span class="un-word">Үн</span><span class="un-bars" aria-hidden="true">${bars}</span></a>
-    <p class="un-tag">Голос вашей школы. Здесь только свои.</p>
+    <p class="un-tag">Голос вашей школы. Здесь только свои.</p>${(() => { const n = visitStreak(); return n >= 2 ? `<span class="un-streak" title="Дней подряд в Үн">${n} дн. подряд</span>` : ''; })()}
     <div class="un-me">${sess.role === 'admin' ? '<a class="un-btn" href="#/admin/un/mod">Модерация</a>' : ''}
       <span class="pop-wrap"><button class="un-btn icon" data-act="un-vt-menu" aria-haspopup="true" aria-expanded="${x.menu === 'vt'}" aria-label="Тема оформления">${ic('palette')}<span class="tl">Тема</span></button>${x.menu === 'vt' ? `<div class="pop right" role="radiogroup" aria-label="Тема оформления"><b class="pop-h">Оформление Үн</b>${th}</div>` : ''}</span>
       ${student && M ? (prof ? `<a class="un-chip" href="#/student/un/@${esc(prof.username)}">${av(prof, 28)}<span>@${esc(prof.username)}</span></a>` : `<button class="un-btn hot" data-act="un-gate" data-v="profile">Создать профиль</button>`) : ''}</div></header>`;
@@ -116,21 +117,36 @@ function filterRows(rows, x) {
   const q = x.q.trim().toLowerCase(); if (q) r = r.filter(p => p.body.toLowerCase().includes(q) || (p.author.username || '').toLowerCase().includes(q) || (p.author.name || '').toLowerCase().includes(q));
   return r;
 }
+// ---- «Мой покой»: тихие часы, без счётчиков, серия визитов (хранится только на устройстве)
+const calm = () => lsGet('sabak.un.calm', { quiet: false, nocount: false });
+const isQuietNow = () => { const h = new Date().getHours(); return h >= 22 || h < 7; };
+function visitStreak() {
+  const today = new Date().toLocaleDateString('sv'); let d = lsGet('sabak.un.days', []);
+  if (!d.includes(today)) { d = [...d, today].slice(-60); lsSet('sabak.un.days', d); }
+  let n = 0; const set = new Set(d); for (let i = 0; i < 60; i++) { const k = new Date(Date.now() - i * 864e5).toLocaleDateString('sv'); if (set.has(k)) n++; else break; } return n;
+}
+const calmCard = () => { const c = calm(); return `<details class="slip rail calm"><summary>${ic('moon', 16)} Мой покой</summary>
+  <label class="chk"><input type="checkbox" data-act="un-calm" data-v="quiet" ${c.quiet ? 'checked' : ''}> Тихие часы: Үн отдыхает с 22:00 до 07:00</label>
+  <label class="chk"><input type="checkbox" data-act="un-calm" data-v="nocount" ${c.nocount ? 'checked' : ''}> Скрыть счётчики лайков и реакций</label></details>`; };
+function quietScreen() {
+  return `<div class="slip calm-off"><h2>${ic('moon', 22)} Үн отдыхает</h2><p>С 22:00 до 07:00 лента закрыта: так вы сами решили в настройках «Мой покой». Выспитесь, утром всё будет на месте.</p><button class="un-btn" data-act="un-peek">Всё равно открыть</button> <button class="un-btn" data-act="un-calm" data-v="quiet-off">Выключить тихие часы</button></div>`;
+}
 function feedPage(M) {
   const x = X();
+  if (calm().quiet && isQuietNow() && !x.peek) return quietScreen();
   const sort = x.tab === 'top' ? 'top' : 'new';
   const R = load('feed:' + sort, async () => need(await V.call('th_feed', { p_sort: sort, p_before: null, p_limit: 50, p_username: null })));
   const tabs = [['new', 'Лента'], ['top', 'Популярное'], ['honest', 'Честно'], ['photo', 'Фото'], ['saved', `Сохранённое${x.saved.length ? ' ' + x.saved.length : ''}`]].map(([k, n]) => `<button role="tab" aria-selected="${x.tab === k}" class="${x.tab === k ? 'on' : ''}" data-act="un-tab" data-v="${k}">${n}</button>`).join('');
   const ok = R !== 'loading' && !R.err, rows = ok ? filterRows(R.rows, x) : [];
   const trends = ok ? trending(R.rows) : [];
   const list = R === 'loading' ? '<div class="un-skel"></div><div class="un-skel"></div><div class="un-skel"></div>' : R.err ? `<p class="slip">⚠️ ${esc(R.err)}</p>` : rows.map(p => postCard(p, M)).join('') || emptyFeed(x);
-  const html = `<div class="un-cols"><main>
+  const html = `<div class="un-cols ${calm().nocount ? 'un-nocount' : ''}"><main>
     <div class="un-bar"><div class="un-tabs" role="tablist" aria-label="Разделы ленты">${tabs}</div><label class="un-search">${ic('search', 17)}<span class="sr">Поиск</span><input type="search" id="un-q" value="${esc(x.q)}" placeholder="Поиск по постам и людям" autocomplete="off"></label></div>
     ${x.tag ? `<div class="un-filter">Только #${esc(x.tag)} <button class="un-x" data-act="un-tag-x" aria-label="Сбросить тег">${ic('close', 14)}</button></div>` : ''}
-    <div class="un-rail-m">${daySlip()}${trendChips(trends)}</div>
+    <div class="un-rail-m">${daySlip()}${trendChips(trends)}${calmCard()}</div>
     ${M.banned ? `<div class="slip warn">Модератор ограничил публикации до ${new Date(M.banned).toLocaleDateString('ru-RU')}.</div>` : composer(M)}
     <div class="un-feed">${list}</div></main>
-    <aside class="un-rail">${daySlip()}<section class="slip rail"><h3>О чём говорят</h3>${trends.length ? trendChips(trends, true) : '<p class="muted">Добавьте #тег к посту — он появится здесь.</p>'}</section>
+    <aside class="un-rail">${daySlip()}${calmCard()}<section class="slip rail"><h3>О чём говорят</h3>${trends.length ? trendChips(trends, true) : '<p class="muted">Добавьте #тег к посту — он появится здесь.</p>'}</section>
       <section class="slip rail rules"><h3>Правила Үн</h3><ul><li>Без оскорблений и травли</li><li>Без ссылок и телефонов</li><li>Жалоба — «⋯» на посте</li><li>Анонимность защищена, но не даёт права обижать</li></ul></section></aside></div>`;
   if (ok) { R.rows.forEach(p => x.seen.add(p.id)); x.booted = true; }
   return html + (x.edit ? editModal(M) : '') + quoteModal() + editPostModal();
@@ -192,8 +208,9 @@ function postCard(p, M) {
   const kind = tagsOf(p.body).map(t => KINDS[t]).find(Boolean);
   const media = p.media ? (p.media_kind === 'video' ? `<video class="pm" controls preload="metadata" src="${src}"></video>` : src ? `<img class="pm" src="${src}" alt="Изображение к посту" loading="lazy">` : '<div class="pm ph"></div>') : '';
   const kcls = p.author.official ? 'off' : p.author.anon ? 'anon' : '';
+  const thanks = S.state().session.role === 'student' && !p.mine && !p.author.anon && !p.author.official && p.author.username;
   const canEdit = p.mine && Date.now() - Date.parse(p.at) < 15 * 60000;
-  const menu = x.menu === 'm:' + p.id ? `<div class="pop right menu-pop" role="menu">${menuItem('un-save', 'bookmark', saved ? 'Убрать из сохранённого' : 'Сохранить', `data-id="${p.id}"`)}${menuItem('un-copy', 'copy', 'Копировать текст', `data-id="${p.id}"`)}${canEdit ? menuItem('un-edit-post', 'edit', 'Изменить', `data-id="${p.id}"`) : ''}${p.mine || mod ? menuItem('un-del', 'trash', 'Удалить', `data-k="p" data-id="${p.id}"`, true) : menuItem('un-report', 'flag', 'Пожаловаться', `data-k="p" data-id="${p.id}"`, true)}</div>` : '';
+  const menu = x.menu === 'm:' + p.id ? `<div class="pop right menu-pop" role="menu">${menuItem('un-save', 'bookmark', saved ? 'Убрать из сохранённого' : 'Сохранить', `data-id="${p.id}"`)}${menuItem('un-copy', 'copy', 'Копировать текст', `data-id="${p.id}"`)}${thanks ? menuItem('un-thank', 'coin', 'Спасибо алтыном', `data-u="${esc(p.author.username)}"`) : ''}${canEdit ? menuItem('un-edit-post', 'edit', 'Изменить', `data-id="${p.id}"`) : ''}${p.mine || mod ? menuItem('un-del', 'trash', 'Удалить', `data-k="p" data-id="${p.id}"`, true) : menuItem('un-report', 'flag', 'Пожаловаться', `data-k="p" data-id="${p.id}"`, true)}</div>` : '';
   const rmenu = x.menu === 'r:' + p.id ? `<div class="pop menu-pop" role="menu">${menuItem('un-repost', 'repost', 'Репостнуть', `data-id="${p.id}"`)}${menuItem('un-quote', 'quote', 'Репост с комментарием', `data-id="${p.id}"`)}</div>` : '';
   return `<article class="slip post ${kcls} ${p.hidden ? 'hid' : ''} ${fresh$ ? 'enter' : ''}" ${p.author.anon || p.author.official ? '' : `style="--ac:${esc(p.author.accent || '#2352D8')}"`}>
     <header>${av(p.author)}<div class="ah"><div class="an">${who(p.author)}</div><small class="muted">${ago(p.at)}${p.edited ? ' · изменено' : ''}${p.hidden ? ' · скрыто жалобами' : ''}${saved ? ' · сохранено' : ''}</small></div>
@@ -354,6 +371,9 @@ export async function act(a, el) {
     case 'un-poll-add': if (x.poll.length < 5) x.poll.push(''); rerender(); return true;
     case 'un-poll-del': x.poll.splice(Number(el.dataset.i), 1); rerender(); return true;
     case 'un-vote': await guard(async () => { need(await V.call('th_vote', { p_post: el.dataset.id, p_opt: Number(el.dataset.i) })); fresh('feed'); fresh('pf'); }); return true;
+    case 'un-calm': { const c = { ...calm() }; if (el.dataset.v === 'quiet-off') c.quiet = false; else c[el.dataset.v] = el.checked; lsSet('sabak.un.calm', c); rerender(); return true; }
+    case 'un-peek': x.peek = true; rerender(); return true;
+    case 'un-thank': { x.menu = null; try { localStorage.setItem('sabak.mb.thank', JSON.stringify(el.dataset.u)); } catch {} location.hash = '#/student/coins'; return true; }
     case 'un-save': { const id = el.dataset.id, i = x.saved.indexOf(id); if (i >= 0) x.saved.splice(i, 1); else x.saved.push(id); lsSet('sabak.un.saved', x.saved); toast(i >= 0 ? 'Убрано из сохранённого' : 'Сохранено', 'ok'); rerender(); return true; }
     case 'un-copy': { const p = findPost(el.dataset.id); try { await navigator.clipboard.writeText(p ? p.body : ''); toast('Текст скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'warn'); } rerender(); return true; }
     case 'un-share': { const p = findPost(el.dataset.id); const text = p ? `${plainName(p.author)} в «Үн»: ${p.body}` : ''; try { if (navigator.share) await navigator.share({ title: 'Үн', text }); else { await navigator.clipboard.writeText(text); toast('Текст поста скопирован', 'ok'); } } catch {} return true; }

@@ -32,18 +32,31 @@ function tools() {
     <form data-form="vf-find" class="vf-row"><label class="fld"><span>Фамилия, имя или номер</span><input name="q" value="${esc(x.q)}" autocomplete="off" minlength="2" aria-label="Поиск ученика"></label><button class="btn" type="submit" ${x.busy ? 'disabled' : ''}>Найти</button></form>
     ${items === null ? '' : x.found && !x.found.ok ? `<p class="errmsg" role="alert">${esc(V2.ERR[x.found.error] || 'Не удалось выполнить поиск')}</p>` : items.length ? `<ul class="vf-list">${items.map(i => `<li><a href="#/v/card/${esc(i.id)}"><b>${esc(i.name)}</b><small>${esc(i.class || '')} · ${esc(i.number)}</small></a></li>`).join('')}</ul>` : '<p class="muted">Никого не нашли. Проверьте написание.</p>'}</div>`;
 }
-/** Открытая страница по QR: видна всем, без входа. Только подлинность, ФИО, класс, школа, номер. */
+/** Открытая страница по QR: видна всем, без входа. Только подлинность, ФИО, класс, школа, номер. Данные берутся с сервера по коду. */
+const initials = n => String(n || '?').split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+let clockT = null;
+function startClock() {
+  if (clockT) return;
+  const tick = () => { const el = document.querySelector('[data-vfclock]'); if (!el) { clearInterval(clockT); clockT = null; return; } el.textContent = new Date().toLocaleString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+  clockT = setInterval(tick, 1000); tick();
+}
 export function publicPage(arg) {
   const tk = Qr.tokenFrom(arg), r = load('p:' + tk, () => V2.call('verify_public', { p_token: tk }));
-  const u = S.state().session, staffHint = !u;
-  let body;
-  if (r === 'loading') body = '<div class="card vf-res"><p class="muted">Проверяем удостоверение…</p></div>';
-  else if (!r.ok) body = `<div class="card vf-res bad" role="alert"><div class="vf-ic" aria-hidden="true">✕</div><div><b>Удостоверение не подтверждено</b><p>${esc(r.msg || V2.ERR[r.error] || 'Ошибка проверки')}</p></div></div>`;
-  else body = `<div class="card vf-res good" role="status"><div class="vf-ic" aria-hidden="true">✓</div><div class="vf-body"><b>Удостоверение подлинное</b>
-    <div class="vf-who">${avatar({ name: r.student.name }, 72)}<dl><dt>ФИО</dt><dd>${esc(r.student.name)}</dd><dt>Класс</dt><dd>${esc(r.student.class || '—')}</dd><dt>Школа</dt><dd>${esc(r.school.name)}${r.school.city ? ', ' + esc(r.school.city) : ''}</dd><dt>Номер</dt><dd><code>${esc(r.student.number)}</code></dd>${r.year ? `<dt>Учебный год</dt><dd>${esc(r.year)}</dd>` : ''}</dl></div>
-    <p class="muted small">Это открытая проверка: показаны только подлинность и основные данные. Сверьте фотографию с самим удостоверением.</p></div></div>`;
-  const staff = staffHint ? `<p class="muted small" style="text-align:center">Вы сотрудник школы? <button class="link" data-act="vf-login" data-tk="${esc(tk)}">Войдите</button>, чтобы увидеть полную карточку.</p>` : '';
-  return `<main class="vf-pub"><div class="vf-pubtop"><img src="/img/logo-mark-96.png" alt="" width="40" height="40"><b>SABAK+</b><span class="muted">проверка школьного удостоверения</span></div>${body}<p style="text-align:center"><button class="btn" data-act="vf-scan">📷 Сканировать другой QR</button></p>${staff}<p class="muted small" style="text-align:center"><a href="/">О платформе SABAK+</a></p></main>`;
+  const u = S.state().session;
+  let card;
+  if (r === 'loading') card = '<div class="vfp-card vfp-load" role="status"><i class="vfp-spin" aria-hidden="true"></i><b>Проверяем удостоверение…</b><p>Сверяем подпись кода с базой школы</p></div>';
+  else if (!r.ok) card = `<div class="vfp-card vfp-bad" role="alert"><div class="vfp-seal bad" aria-hidden="true">✕</div><h1>Удостоверение не подтверждено</h1><p>${esc(r.msg || V2.ERR[r.error] || 'Код не найден или повреждён.')}</p><p class="vfp-note">Не доверяйте этому документу, пока школа не подтвердит его.</p></div>`;
+  else {
+    const s = r.student, photoHtml = s.photo_path ? photo(s.photo_path) : '';
+    card = `<div class="vfp-card vfp-ok" role="status"><div class="vfp-band"><span class="vfp-seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Подлинное удостоверение</b><small>Подпись кода подтверждена сервером</small></div></div>
+      <div class="vfp-who">${photoHtml || `<div class="vfp-ava" aria-hidden="true">${esc(initials(s.name))}</div>`}<div><h1>${esc(s.name)}</h1><p class="vfp-chip">${esc(s.class || 'класс не указан')}</p></div></div>
+      <dl class="vfp-dl"><div><dt>Школа</dt><dd>${esc(r.school.name)}${r.school.city ? ', ' + esc(r.school.city) : ''}</dd></div><div><dt>Номер удостоверения</dt><dd><code>${esc(s.number)}</code></dd></div>${r.year ? `<div><dt>Учебный год</dt><dd>${esc(r.year)}</dd></div>` : ''}</dl>
+      <div class="vfp-live"><span class="vfp-dot" aria-hidden="true"></span><div><small>Проверено сейчас</small><b data-vfclock>—</b></div></div>
+      <p class="vfp-note">Время на странице идёт в реальном времени: так отличают живую проверку от скриншота. Сверьте лицо с фото на самом удостоверении.</p></div>`;
+    setTimeout(startClock, 0);
+  }
+  const staff = u ? '' : `<p class="vfp-foot">Вы сотрудник школы? <button class="link" data-act="vf-login" data-tk="${esc(tk)}">Войдите</button>, чтобы увидеть полную карточку.</p>`;
+  return `<main class="vfp"><header class="vfp-top"><a href="/" aria-label="SABAK+ — на главную"><img src="/img/logo-mark-96.png" alt="" width="32" height="32"><b>SABAK<i>+</i></b></a><span>Проверка школьного удостоверения</span></header>${card}<div class="vfp-actions"><button class="btn" data-act="vf-scan">Сканировать другой QR</button><a class="btn line" href="/">О SABAK+</a></div>${staff}<p class="vfp-foot small">Открытая проверка показывает только подлинность, ФИО, класс, школу и номер. Контакты и оценки здесь не видны.</p></main>`;
 }
 export function page(arg) {
   if (!isStaff()) return `${head('Проверка удостоверения', 'для сотрудников школы', '')}<div class="card empty"><p>Проверять удостоверения могут только сотрудники школы. Войдите в аккаунт учителя или администрации.</p></div>`;

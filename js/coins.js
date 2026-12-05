@@ -15,7 +15,7 @@ function load(key, fn) {
 }
 const wait = r => r === 'loading' ? '<div class="card"><p class="muted" role="status">Загружаем…</p></div>' : (r && r.err) ? `<div class="card"><p>⚠️ ${esc(r.err)}</p></div>` : null;
 export const COIN_ERR = {
-  no_funds: 'Не хватает алтынов', reason_short: 'Опишите причину подробнее (не короче 10 символов)', subject_required: 'Выберите предмет', date_required: 'Выберите дату', date_range: 'Дата — от сегодня до 14 дней вперёд',
+  no_funds: 'Не хватает алтынов', need_pin: 'Сначала придумайте PIN для переводов', pin_wrong: 'Неверный PIN', pin_locked: 'Слишком много попыток. Переводы закрыты на 15 минут', pin_weak: 'Слишком простой PIN: не 1234 и не одинаковые цифры', pin_format: 'PIN — от 4 до 6 цифр', too_fast: 'Не больше 5 переводов в час. Подождите немного', same_user_limit: 'Одному человеку — не больше 3 переводов в день', day_limit: 'Лимит переводов на сегодня — 60 алтынов', bonus_early: 'Бонус можно забрать раз в 7 дней', bonus_low: 'Бонус открывается от 20 алтынов на счёте', bad_key: 'Повторите перевод', need_profile: 'Сначала создайте профиль в «Үн»', reason_short: 'Опишите причину подробнее (не короче 10 символов)', subject_required: 'Выберите предмет', date_required: 'Выберите дату', date_range: 'Дата — от сегодня до 14 дней вперёд',
   weekend: 'На выходные отпрашиваться не нужно', duplicate: 'На эту дату уже есть заявка', limit: 'Лимит по этой услуге исчерпан — попробуйте позже', no_item: 'Услуга недоступна', forbidden: 'Нет доступа', not_pending: 'Заявка уже рассмотрена',
   note_required: 'При отказе напишите причину — ученик её увидит', amount: 'Сумма вне допустимых пределов', no_user: 'Такой @username в вашей школе не найден', self: 'Нельзя переводить самому себе', need_profile: 'Сначала создайте профиль в «Үн» — перевод идёт по @username',
   banned: 'Профиль временно ограничен модератором', price: 'Цена от 1 до 1000', name: 'Слишком короткое название', not_deployed: 'Сервер ещё не обновлён: выполните schema_v6.sql в Supabase', network: 'Нет связи', teacher_class_only: 'Можно награждать только учеников своих классов',
@@ -36,16 +36,35 @@ const DAYN = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const dayKey = iso => new Date(iso).toLocaleDateString('sv');
 const dayLabel = iso => { const d = dayKey(iso), t = new Date().toLocaleDateString('sv'), y = new Date(Date.now() - 864e5).toLocaleDateString('sv'); return d === t ? 'Сегодня' : d === y ? 'Вчера' : new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
 const timeOf = iso => new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-const OPK = { transfer_out: ['Перевод', 'send'], transfer_in: ['Перевод', 'recv'], purchase: ['Платёж', 'pay'], refund: ['Возврат', 'recv'], award: ['Награда', 'earn'], grade: ['Оценка', 'earn'], homework: ['Домашка', 'earn'], achievement: ['Достижение', 'earn'] };
+const OPK = { transfer_out: ['Перевод', 'send'], transfer_in: ['Перевод', 'recv'], purchase: ['Платёж', 'pay'], refund: ['Возврат', 'recv'], award: ['Награда', 'earn'], grade: ['Оценка', 'earn'], homework: ['Домашка', 'earn'], achievement: ['Достижение', 'earn'], bonus: ['Бонус', 'earn'] };
 const opIcon = l => { const t = (OPK[l.kind] || [0, l.delta > 0 ? 'earn' : 'pay'])[1]; return `<span class="op-i ${t}" aria-hidden="true">${({ send: '↗', recv: '↙', pay: '−', earn: '+' })[t]}</span>`; };
 const opTitle = l => l.note || (OPK[l.kind] || ['Операция'])[0];
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
 
+const mask = (hide, v) => hide ? '<span class="mb-mask" aria-hidden="true">•••</span><span class="sr-only">скрыто</span>' : v;
 function mbCard(R, parent) {
-  const x = SX();
-  return `<section class="mb-card" aria-label="Счёт Алтын"><div class="mb-top"><span class="mb-name">Алтын · счёт ученика</span><button class="mb-eye" data-act="mb-hide" aria-pressed="${x.hide}" aria-label="${x.hide ? 'Показать баланс' : 'Скрыть баланс'}">${x.hide ? '👁‍🗨 Показать' : '🙈 Скрыть'}</button></div>
-    <div class="mb-bal-row"><img class="mb-coin" src="/img/altyn.svg" alt="" width="64" height="64"><div><small>${parent ? 'Баланс ребёнка' : 'Доступно'}</small><div class="mb-bal" aria-live="polite">${x.hide ? '•••' : R.balance}<span> алт.</span></div></div></div>
-    <div class="mb-sub"><span>Заработано <b>${x.hide ? '••' : R.earned}</b></span><span>Потрачено <b>${x.hide ? '••' : R.spent}</b></span></div></section>`;
+  const x = SX(), sh = shakeOn();
+  armShake();
+  return `<section class="mb-card" aria-label="Счёт Алтын"><div class="mb-guil" aria-hidden="true"></div>
+    <div class="mb-top"><span class="mb-name"><i class="mb-chip" aria-hidden="true"></i>Алтын${parent ? ' · ребёнок' : ''}</span><button class="mb-eye" data-act="mb-hide" aria-pressed="${x.hide}" aria-label="${x.hide ? 'Показать баланс' : 'Скрыть баланс'}">${x.hide ? 'Показать' : 'Скрыть'}</button></div>
+    <div class="mb-bal-row"><img class="mb-coin" src="/img/altyn.svg" alt="" width="72" height="72"><div><small>${parent ? 'Баланс ребёнка' : 'Доступно'}</small><div class="mb-bal" aria-live="polite">${mask(x.hide, R.balance)}<span> алт.</span></div></div></div>
+    <div class="mb-sub"><span>Заработано <b>${mask(x.hide, R.earned)}</b></span><span>Потрачено <b>${mask(x.hide, R.spent)}</b></span></div>
+    <label class="mb-shake"><input type="checkbox" data-act="mb-shake" ${sh ? 'checked' : ''}> Скрывать баланс, если встряхнуть телефон</label></section>`;
+}
+// ---- скрытие баланса: кнопкой, встряхиванием и при уходе из приложения
+const shakeOn = () => lsGet('sabak.mb.shake', 'auto') === 'auto' ? !(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') : !!lsGet('sabak.mb.shake', false);
+let shakeArmed = false;
+function hideNow(why) { const m = SX(); if (m.hide) return; m.hide = true; lsSet('sabak.mb.hide', true); if (document.querySelector('.mb-card')) { rerender(); if (why === 'shake') toast('Баланс скрыт', 'ok'); } }
+function armShake() {
+  if (shakeArmed || typeof window === 'undefined') return; shakeArmed = true;
+  let last = 0, hits = 0, t0 = 0, px = 0, py = 0, pz = 0;
+  window.addEventListener('devicemotion', e => {
+    if (!shakeOn() || !document.querySelector('.mb-card')) return;
+    const a = e.accelerationIncludingGravity; if (!a) return; const now = Date.now(); if (now - last < 60) return; last = now;
+    const d = Math.abs((a.x || 0) - px) + Math.abs((a.y || 0) - py) + Math.abs((a.z || 0) - pz); px = a.x || 0; py = a.y || 0; pz = a.z || 0;
+    if (d > 28) { if (now - t0 > 900) hits = 0; t0 = now; hits++; if (hits >= 3) { hits = 0; hideNow('shake'); } }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && shakeOn()) hideNow('away'); });
 }
 function quick(parent) {
   const q = [['pay', '🛍', 'Платежи'], ['send', '↗', 'Перевод'], ['hist', '🧾', 'История'], ['goal', '🎯', 'Цель']].filter(a => !(parent && a[0] === 'send'));
@@ -81,23 +100,35 @@ function payTab(R, parent) {
   return `<div class="chips" role="tablist" aria-label="Категории">${CATS.map(([k, n]) => `<button role="tab" aria-selected="${x.cat === k}" class="${x.cat === k ? 'on' : ''}" data-act="mb-cat" data-v="${k}">${n}</button>`).join('')}</div><div class="pay-grid">${tiles || '<p class="muted">В этой категории пока ничего нет.</p>'}</div>`;
 }
 const recents = () => lsGet('sabak.mb.recent', []);
-function sendTab(R) {
+function pinSetup(E, change) {
+  return `<section class="mb-sec pin-box"><h3>${change ? 'Сменить PIN' : 'Придумайте PIN для переводов'}</h3><p class="muted">${change ? '' : 'Без PIN перевод не уйдёт: даже если кто-то возьмёт ваш телефон, алтыны останутся на месте. '}От 4 до 6 цифр. После пяти ошибок переводы закрываются на 15 минут.</p>
+    <form data-form="mb-pin" class="mb-form" autocomplete="off">${change ? '<label class="fld"><span>Старый PIN</span><input name="old" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" required autocomplete="off"></label>' : ''}<label class="fld"><span>Новый PIN</span><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="6" required autocomplete="new-password"></label><label class="fld"><span>Повторите PIN</span><input name="pin2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="6" required autocomplete="new-password"></label><button class="btn blue wide" type="submit">Сохранить PIN</button></form></section>`;
+}
+function sendTab(R, E) {
   const x = SX(), t = x.tr, rec = recents();
+  if (E === 'loading') return '<p class="muted" role="status">Загружаем…</p>';
+  if (E && E.ok && !E.has_pin || x.pinChange) return pinSetup(E, !!(E && E.has_pin));
+  if (E && E.locked_until) return `<section class="mb-sec"><h3>Переводы закрыты</h3><p class="muted">Было много неверных PIN. Попробуйте после ${timeOf(E.locked_until)}.</p></section>`;
   if (t.step === 'done') return `<section class="mb-receipt ok"><div class="ok-i" aria-hidden="true">✓</div><h3>Перевод выполнен</h3><div class="big">${t.amount} ${coin()}</div><dl><dt>Кому</dt><dd>@${esc(t.to)}</dd>${t.note ? `<dt>Комментарий</dt><dd>${esc(t.note)}</dd>` : ''}<dt>Остаток</dt><dd>${t.left} алт.</dd><dt>Время</dt><dd>${new Date().toLocaleString('ru-RU')}</dd></dl><div class="nav-row"><button class="btn ghost" data-act="mb-tr-new">Ещё перевод</button><button class="btn blue" data-act="mb-go" data-v="home">Готово</button></div></section>`;
-  if (t.step === 'confirm') return `<section class="mb-receipt"><h3>Проверьте перевод</h3><div class="big">${t.amount} ${coin()}</div><dl><dt>Кому</dt><dd>@${esc(t.to)}</dd>${t.note ? `<dt>Комментарий</dt><dd>${esc(t.note)}</dd>` : ''}<dt>Комиссия</dt><dd>0</dd><dt>Остаток после</dt><dd>${R.balance - t.amount} алт.</dd></dl><div class="nav-row"><button class="btn ghost" data-act="mb-tr-back">Изменить</button><button class="btn blue" data-act="mb-tr-send">Подтвердить</button></div></section>`;
+  if (t.step === 'confirm') return `<section class="mb-receipt"><h3>Проверьте перевод</h3><div class="big">${t.amount} ${coin()}</div><dl><dt>Кому</dt><dd>@${esc(t.to)}</dd>${t.note ? `<dt>Комментарий</dt><dd>${esc(t.note)}</dd>` : ''}<dt>Комиссия</dt><dd>0</dd><dt>Остаток после</dt><dd>${R.balance - t.amount} алт.</dd></dl><form data-form="mb-tr-send" class="mb-form" autocomplete="off"><label class="fld"><span>Ваш PIN для подтверждения</span><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="6" required autocomplete="off" autofocus></label><div class="nav-row"><button type="button" class="btn ghost" data-act="mb-tr-back">Изменить</button><button class="btn blue" type="submit">Отправить</button></div></form></section>`;
   return `<section class="mb-sec"><h3>Кому перевести</h3>${rec.length ? `<div class="recent" aria-label="Недавние получатели">${rec.map(u => `<button data-act="mb-tr-pick" data-v="${esc(u)}"><span class="rav" aria-hidden="true">${esc(u[0].toUpperCase())}</span>@${esc(u)}</button>`).join('')}</div>` : ''}
     <form data-form="mb-tr" class="mb-form"><label class="fld"><span>@username из «Үн»</span><input name="to" value="${esc(t.to)}" placeholder="например, aidana_k" autocomplete="off" autocapitalize="none" required></label>
     <div class="fld"><span>Сколько алтынов</span><div class="amts">${[1, 5, 10, 20, 30].map(n => `<button type="button" class="${t.amount === n ? 'on' : ''}" data-act="mb-amt" data-v="${n}" ${n > R.balance ? 'disabled' : ''}>${n}</button>`).join('')}</div><input name="amount" type="number" min="1" max="30" value="${t.amount}" required></div>
     <label class="fld"><span>Комментарий (необязательно)</span><input name="note" maxlength="60" value="${esc(t.note)}" placeholder="За помощь с геометрией"></label>
-    <p class="muted">Лимит — 30 алтынов за раз. Переводы работают только внутри вашей школы, без комиссии.</p><button class="btn blue wide" type="submit">Далее</button></form></section>`;
+    <p class="muted">До 30 алтынов за раз, до 60 в день${E && E.ok && E.day_limit ? ` (сегодня отправлено ${E.sent_today})` : ''}. Только внутри вашей школы, без комиссии.</p><button class="btn blue wide" type="submit">Далее</button></form></section><p class="mb-pinlink"><button class="linkb" data-act="mb-pin-change">Сменить PIN</button></p>`;
 }
 function histTab(R) {
   const x = SX(), list = R.ledger.filter(l => x.flt === 'all' || (x.flt === 'in' ? l.delta > 0 : l.delta < 0));
   return `<div class="chips" role="tablist" aria-label="Фильтр операций">${[['all', 'Все'], ['in', 'Доходы'], ['out', 'Расходы']].map(([k, n]) => `<button role="tab" aria-selected="${x.flt === k}" class="${x.flt === k ? 'on' : ''}" data-act="mb-flt" data-v="${k}">${n}</button>`).join('')}</div>${grouped(list) || '<p class="muted">Операций нет.</p>'}`;
 }
-function homeTab(R, sid, parent) {
+function bonusCard(E) {
+  if (!E || E === 'loading' || !E.ok || E.none || !E.bonus) return '';
+  const b = E.bonus;
+  return `<section class="mb-sec mb-bonus"><div><h3>Недельный бонус за сбережения</h3><p class="muted">${b.available ? `Вы копите алтыны — держите бонус: ${b.amount}.` : b.next_at ? `Следующий бонус — ${dayLabel(b.next_at)}, ${timeOf(b.next_at)}.` : `Бонус открывается, когда на счёте от ${b.min_balance} алтынов.`}</p></div>${b.available ? `<button class="btn blue sm" data-act="mb-bonus">Забрать +${b.amount}</button>` : ''}</section>`;
+}
+function homeTab(R, sid, parent, E) {
   const pend = R.requests.slice(0, 5);
-  return `${pend.length ? `<section class="mb-sec"><h3>Заявки</h3>${pend.map(r => `<div class="op static"><span class="op-i pay" aria-hidden="true">${r.status === 'approved' ? '✓' : r.status === 'pending' ? '⏳' : '×'}</span><span class="op-t"><b>${esc(r.emoji || '')} ${esc(r.item || r.kind)}</b><small>${r.for_date ? dmy(r.for_date) + ' · ' : ''}${r.cost} алт.${r.note ? ' · ответ: ' + esc(r.note) : ''}</small></span>${stp(r.status)}${parent || r.status !== 'pending' ? '' : `<button class="ibtn sm" data-act="coin-cancel" data-id="${r.id}">Отозвать</button>`}</div>`).join('')}</section>` : ''}
+  return `${bonusCard(E)}${pend.length ? `<section class="mb-sec"><h3>Заявки</h3>${pend.map(r => `<div class="op static"><span class="op-i pay" aria-hidden="true">${r.status === 'approved' ? '✓' : r.status === 'pending' ? '⏳' : '×'}</span><span class="op-t"><b>${esc(r.emoji || '')} ${esc(r.item || r.kind)}</b><small>${r.for_date ? dmy(r.for_date) + ' · ' : ''}${r.cost} алт.${r.note ? ' · ответ: ' + esc(r.note) : ''}</small></span>${stp(r.status)}${parent || r.status !== 'pending' ? '' : `<button class="ibtn sm" data-act="coin-cancel" data-id="${r.id}">Отозвать</button>`}</div>`).join('')}</section>` : ''}
   <section class="mb-sec"><div class="sec-h"><h3>Последние операции</h3><button class="linkb" data-act="mb-go" data-v="hist">Все</button></div>${R.ledger.slice(0, 5).map(opRow).join('') || '<p class="muted">Пока пусто. Получайте «5» и «4», сдавайте ДЗ вовремя.</p>'}</section>
   <section class="mb-sec"><h3>Неделя</h3>${weekBars(R)}</section>${goalCard(R, sid, parent)}
   <p class="how"><b>Как зарабатывать:</b> оценки «5» и «4», домашние задания в срок, достижения, награды учителя. Не больше 40 алтынов в день.</p>`;
@@ -109,12 +140,13 @@ function receiptModal(R) {
 
 // ---------- ученик / родитель ----------
 export function studentPage() {
+  { const th = (() => { try { return JSON.parse(localStorage.getItem('sabak.mb.thank')); } catch { return null; } })(); if (th) { try { localStorage.removeItem('sabak.mb.thank'); } catch {} const m = SX(); m.tab = 'send'; m.tr = { to: String(th).replace(/[^\w]/g, ''), amount: 5, note: 'Спасибо за пост', step: 'form' }; } }
   const u = S.state().session, parent = u.role === 'parent', sid = parent ? u.child : u.id;
   const R = load('state:' + sid, async () => need(await V.call('coin_state', parent ? { p_sid: sid } : {}))), w = wait(R);
   if (w) return head('Алтын', '', 'Счёт школьной валюты') + w;
-  const x = SX(), it = X().item && R.items.find(i => i.id === X().item);
+  const E$ = parent ? { ok: true, has_pin: true, bonus: {}, none: true } : load('extra:' + sid, async () => await V.call('coin_extra')), x = SX(), it = X().item && R.items.find(i => i.id === X().item);
   const tabs = [['home', 'Главная'], ['pay', 'Платежи'], ...(parent ? [] : [['send', 'Переводы']]), ['hist', 'История']];
-  const body = x.tab === 'pay' ? payTab(R, parent) : x.tab === 'send' ? sendTab(R) : x.tab === 'hist' ? histTab(R) : homeTab(R, sid, parent);
+  const body = x.tab === 'pay' ? payTab(R, parent) : x.tab === 'send' ? sendTab(R, E$) : x.tab === 'hist' ? histTab(R) : homeTab(R, sid, parent, E$);
   return `<div class="mb">${head('Алтын', '', 'Зарабатывайте за учёбу, тратьте с умом')}${mbCard(R, parent)}${quick(parent)}
     <div class="mb-tabs" role="tablist" aria-label="Разделы">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${x.tab === k}" class="${x.tab === k ? 'on' : ''}" data-act="mb-go" data-v="${k}">${n}</button>`).join('')}</div><div class="mb-body">${body}</div></div>${it ? buyModal(it, R) : ''}${receiptModal(R)}`;
 }
@@ -150,10 +182,21 @@ export function adminPage() {
   const rows = R.items.map(i => `<form class="row ci" data-form="coin-item" data-id="${i.id}"><div><b>${esc(i.emoji)} ${esc(i.ru)}</b><small class="muted">${KIND[i.kind] || ''} · ${i.approver === 'auto' ? 'сразу' : i.approver === 'homeroom' ? 'классрук' : 'учитель'} · лимит ${i.limit_n || '∞'}</small></div>
     <div class="cbtns"><label class="fld sm"><span>Цена</span><input name="price" type="number" min="1" max="1000" value="${i.price}"></label><label class="chk"><input type="checkbox" name="enabled" ${i.enabled ? 'checked' : ''}> включено</label><button class="btn sm" type="submit">Сохранить</button></div></form>`).join('');
   return `${head('Алтыны школы', '', 'Магазин и обращение')}
+  ${economyPanel()}
   <div class="kpis"><div class="card kp"><small>В обращении</small><b>${R.stats.circulation}</b></div><div class="card kp"><small>Потрачено за 30 дней</small><b>${R.stats.spent_30d}</b></div><div class="card kp ${R.stats.pending ? 'alert' : ''}"><small>Заявок ждёт</small><b>${R.stats.pending}</b></div></div>
   <section class="card"><h3>Услуги</h3><p class="muted">Поставьте цену, отключите лишнее. Цена влияет только на новые заявки.</p>${rows}</section>
   <section class="card"><h3>Своя награда</h3><p class="muted">Например: «Выбор фильма на классный час», «Помощник учителя на день».</p>
     <form data-form="coin-newitem" class="inline"><label class="fld"><span>Эмодзи</span><input name="emoji" value="🎁" maxlength="4" size="3"></label><label class="fld grow"><span>Название</span><input name="ru" maxlength="60" required minlength="3"></label><label class="fld"><span>Цена</span><input name="price" type="number" min="1" max="1000" value="30" required></label><label class="fld"><span>Решает</span><select name="approver"><option value="teacher">учитель</option><option value="homeroom">классный руководитель</option><option value="auto">сразу</option></select></label><label class="fld grow"><span>Описание</span><input name="descr" maxlength="200"></label><button class="btn blue" type="submit">Добавить</button></form></section>`;
+}
+
+function economyPanel() {
+  const Z = load('econ', async () => await V.call('coin_economy'));
+  if (Z === 'loading' || !Z || !Z.ok) return '';
+  const ratio = Z.burned_7d ? Z.minted_7d / Z.burned_7d : Z.minted_7d ? 9 : 0;
+  const tip = ratio > 2 ? 'Алтынов выдают заметно больше, чем тратят: цены стоит поднять или выдавать реже.' : ratio < 0.5 && Z.minted_7d ? 'Тратят больше, чем зарабатывают: можно добавить награды или снизить цены.' : 'Выдача и траты в равновесии.';
+  return `<section class="card eco"><div class="sec-h"><h3>Экономика за неделю</h3><button class="btn sm" data-act="mb-chain">Проверить подлинность проводок</button></div>
+  <div class="kpis"><div class="card kp"><small>Выдано</small><b>${Z.minted_7d}</b></div><div class="card kp"><small>Потрачено</small><b>${Z.burned_7d}</b></div><div class="card kp"><small>Переводов</small><b>${Z.transfers_7d}</b></div><div class="card kp ${Z.top3_share > 50 ? 'alert' : ''}"><small>У трёх богатейших</small><b>${Z.top3_share}%</b></div></div>
+  <p class="muted">${tip}${Z.failed_pin_24h ? ` За сутки неверных PIN: ${Z.failed_pin_24h}.` : ''}</p></section>`;
 }
 
 // ---------- действия ----------
@@ -169,11 +212,17 @@ export async function act(a, el) {
     case 'mb-flt': SX().flt = el.dataset.v; rerender(); return true;
     case 'mb-receipt': SX().receipt = el.dataset.id; rerender(); return true;
     case 'mb-receipt-x': SX().receipt = null; rerender(); return true;
-    case 'mb-amt': SX().tr.amount = Number(el.dataset.v); rerender(); return true;
+    case 'mb-amt': { const t = SX().tr, f = document.querySelector('form[data-form=mb-tr]'); if (f) { t.to = f.elements.to.value.replace(/^@/, '').trim(); t.note = f.elements.note.value; } t.amount = Number(el.dataset.v); rerender(); return true; }
     case 'mb-tr-pick': SX().tr.to = el.dataset.v; rerender(); return true;
     case 'mb-tr-back': SX().tr.step = 'form'; rerender(); return true;
     case 'mb-tr-new': SX().tr = { to: '', amount: 5, note: '', step: 'form' }; rerender(); return true;
-    case 'mb-tr-send': await guard(async () => { const t = SX().tr; const r = need(await V.call('coin_transfer', { p_username: t.to, p_amount: t.amount, p_note: t.note || null })); t.step = 'done'; t.left = r.balance; lsSet('sabak.mb.recent', [t.to, ...recents().filter(u => u !== t.to)].slice(0, 5)); fresh(); rerender(); }); return true;
+    case 'mb-pin-change': SX().pinChange = true; rerender(); return true;
+    case 'mb-bonus': await guard(async () => { const r = need(await V.call('coin_bonus_claim')); fresh(); toast(`Бонус +${r.amount} алт.`, 'ok'); rerender(); }); return true;
+    case 'mb-shake': {
+      const on = el.checked;
+      if (on && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') { try { if (await DeviceMotionEvent.requestPermission() !== 'granted') { el.checked = false; toast('Телефон не разрешил датчик движения', 'warn'); return true; } } catch { el.checked = false; return true; } }
+      lsSet('sabak.mb.shake', on); toast(on ? 'Встряхните телефон — баланс скроется' : 'Скрытие встряхиванием выключено', 'ok'); rerender(); return true; }
+    case 'mb-chain': await guard(async () => { const r = need(await V.call('coin_verify_chain')); toast(r.intact ? `Проверено проводок: ${r.checked}. Подделок нет ✓` : `Найдены изменённые проводки: ${r.broken}`, r.intact ? 'ok' : 'warn'); }); return true;
     case 'mb-goal-edit': SX().goalEdit = true; rerender(); return true;
     case 'mb-goal-x': SX().goalEdit = false; rerender(); return true;
     case 'mb-goal-del': lsSet(goalKey(S.state().session.id), null); rerender(); return true;
@@ -190,7 +239,11 @@ export async function submit(f, fd) {
   if (k === 'mb-tr') { const t = SX().tr; t.to = v('to').replace(/^@/, ''); t.amount = Number(v('amount')); t.note = v('note');
     if (!t.to) return toast('Укажите @username', 'warn'), true; if (!(t.amount >= 1 && t.amount <= 30)) return toast(COIN_ERR.amount, 'warn'), true; t.step = 'confirm'; rerender(); return true; }
   if (k === 'mb-goal') { lsSet(goalKey(S.state().session.id), { name: v('name'), target: Math.max(1, Math.min(1000, Number(v('target')))) }); SX().goalEdit = false; rerender(); return true; }
-  if (k === 'coin-transfer') { await guard(async () => { const to = v('to').replace(/^@/, ''); need(await V.call('coin_transfer', { p_username: to, p_amount: Number(v('amount')), p_note: null })); fresh(); toast('Перевод отправлен ✓', 'ok'); rerender(); }); return true; }
+  if (k === 'mb-pin') { await guard(async () => { if (v('pin') !== v('pin2')) throw new Error('PIN-коды не совпадают'); need(await V.call('coin_pin_set', { p_pin: v('pin'), p_old: v('old') || null })); SX().pinChange = false; fresh(); toast('PIN сохранён', 'ok'); rerender(); }); return true; }
+  if (k === 'mb-tr-send') { await guard(async () => { const t = SX().tr; t.key = t.key || (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Date.now()) + Math.random().toString(36).slice(2, 12));
+    const r = await V.call('coin_transfer', { p_username: t.to, p_amount: t.amount, p_note: t.note || null, p_pin: v('pin'), p_key: t.key });
+    if (!r.ok) { fresh('extra:' + S.state().session.id); throw new Error(r.error === 'pin_wrong' && r.left != null ? `Неверный PIN. Осталось попыток: ${r.left}` : E(r)); }
+    t.step = 'done'; t.left = r.balance; t.key = null; lsSet('sabak.mb.recent', [t.to, ...recents().filter(u => u !== t.to)].slice(0, 5)); fresh(); rerender(); }); return true; }
   if (k === 'coin-decide') { await guard(async () => { const approve = window.__coinBtn === '1'; need(await V.call('coin_decide', { p_id: f.dataset.id, p_approve: approve, p_note: v('note') || null })); fresh(); toast(approve ? 'Одобрено' : 'Отказ отправлен ученику', 'ok'); rerender(); }); return true; }
   if (k === 'coin-award') { await guard(async () => {
     const sid = v('sid'), amount = Number(v('amount')), note = v('note');
