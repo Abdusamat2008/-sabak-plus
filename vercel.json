@@ -59,6 +59,10 @@
     {
       "source": "/v/:token",
       "destination": "/app.html"
+    },
+    {
+      "source": "/v/:token/",
+      "destination": "/app.html"
     }
   ]
 }
