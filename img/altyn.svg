@@ -1,18 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Алтын">
   <defs>
-    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset=".45" stop-color="#2352D8"/><stop offset="1" stop-color="#0F2A80"/></linearGradient>
-    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A68EE"/><stop offset="1" stop-color="#1A3FB5"/></linearGradient>
-    <linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="0" y1="33" x2="0" y2="88"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D6E2FF"/></linearGradient>
-    <clipPath id="clip"><circle cx="64" cy="64" r="60"/></clipPath>
+    <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".35" stop-color="#F2B72B"/><stop offset=".7" stop-color="#C98A0B"/><stop offset="1" stop-color="#8A5A00"/></linearGradient>
+    <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD866"/><stop offset="1" stop-color="#E49B12"/></linearGradient>
+    <linearGradient id="gMark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4B00"/><stop offset="1" stop-color="#4E2F00"/></linearGradient>
+    <radialGradient id="gShine" cx=".3" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   </defs>
-  <circle cx="64" cy="66" r="60" fill="#0B1F66" opacity=".22"/>
-  <circle cx="64" cy="64" r="60" fill="url(#rim)"/>
-  <circle cx="64" cy="64" r="56.500" fill="none" stroke="#0F2A80" stroke-width="1.500" opacity=".55"/>
-  <circle cx="64" cy="64" r="52" fill="none" stroke="#DCE6FF" stroke-width="2.200" stroke-dasharray="1.600 3.600" stroke-linecap="round" opacity=".85"/>
-  <circle cx="64" cy="64" r="45" fill="url(#face)" stroke="#0F2A80" stroke-width="1.500"/>
-  <circle cx="64" cy="64" r="41" fill="none" stroke="#9DB7FF" stroke-width="1" opacity=".6"/>
-  <g fill="none" stroke="#0A1F66" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".35" transform="translate(0 2.500)"><path d="M44 90 64 34 84 90"/><path d="M52 72H76"/></g>
-  <g fill="none" stroke="url(#glyph)" stroke-width="9.500" stroke-linecap="round" stroke-linejoin="round"><path d="M44 88 64 33 84 88"/><path d="M52.500 70H75.500"/></g>
-  <g fill="#DCE6FF" opacity=".9"><circle cx="64" cy="22" r="2.200"/><circle cx="64" cy="106" r="2.200"/><circle cx="22" cy="64" r="2.200"/><circle cx="106" cy="64" r="2.200"/></g>
-  <g clip-path="url(#clip)"><ellipse cx="42" cy="30" rx="44" ry="20" fill="#fff" opacity=".2" transform="rotate(-28 42 30)"/></g>
+  <ellipse cx="64" cy="118" rx="40" ry="6" fill="#000" opacity=".18"/>
+  <circle cx="64" cy="62" r="58" fill="url(#gRim)"/>
+  <circle cx="64" cy="62" r="53" fill="none" stroke="#7A4B00" stroke-opacity=".45" stroke-width="3" stroke-dasharray="2.2 3.1"/>
+  <circle cx="64" cy="62" r="46" fill="url(#gFace)" stroke="#FFF1B8" stroke-width="2"/>
+  <circle cx="64" cy="62" r="39" fill="none" stroke="#B87A06" stroke-opacity=".6" stroke-width="1.6"/>
+  <path d="M38 86 L58 34 L78 86" fill="none" stroke="url(#gMark)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M86 52v22M75 63h22" stroke="url(#gMark)" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="64" cy="62" r="46" fill="url(#gShine)"/>
 </svg>
