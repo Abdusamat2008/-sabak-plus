@@ -13,7 +13,7 @@ const bal0=Number((await p.innerText('.mb-bal')).replace(/\D/g,''));ok(bal0>=90,
 // кнопка «Скрыть»
 ok((await p.innerText('.mb-eye')).trim()==='Скрыть','кнопка называется «Скрыть»');
 await p.click('.mb-eye');await p.waitForTimeout(300);
-ok(!/\b\d{2,}\s*алт/.test(await p.innerText('.mb-card'))&&/•••/.test(await p.innerText('.mb-card')),'после «Скрыть» баланса не видно');
+ok(!/\b\d{2,}\s*алт/.test(await p.innerText('.mb-card'))&&await p.$$eval('.mb-mask i',a=>a.length)>=6,'после «Скрыть» баланса не видно, вместо него точки');
 ok((await p.innerText('.mb-eye')).trim()==='Показать','кнопка стала «Показать»');
 await p.click('.mb-eye');await p.waitForTimeout(300);ok(Number((await p.innerText('.mb-bal')).replace(/\D/g,''))===bal0,'«Показать» возвращает баланс');
 // встряхивание
@@ -21,8 +21,10 @@ await p.evaluate(()=>{localStorage.setItem('sabak.mb.shake','true')});await go('
 await p.evaluate(()=>{let s=1;for(let i=0;i<5;i++){const e=new Event('devicemotion');e.accelerationIncludingGravity={x:s*30,y:0,z:9.8};window.dispatchEvent(e);s=-s}});
 // события нужно разнести по времени (>60 мс)
 for(let i=0;i<5;i++){await p.evaluate(i=>{const e=new Event('devicemotion');e.accelerationIncludingGravity={x:(i%2?-1:1)*30,y:0,z:9.8};window.dispatchEvent(e)},i);await p.waitForTimeout(90)}
-await p.waitForTimeout(300);ok(/•••/.test(await p.innerText('.mb-card')),'встряхивание скрывает баланс');
-await p.click('.mb-eye');await p.waitForTimeout(200);
+await p.waitForTimeout(300);ok(await p.$('.mb-mask i')!==null,'встряхивание скрывает баланс (красивые точки)');
+await p.waitForTimeout(1700);
+for(let i=0;i<5;i++){await p.evaluate(i=>{const e=new Event('devicemotion');e.accelerationIncludingGravity={x:(i%2?-1:1)*30,y:0,z:9.8};window.dispatchEvent(e)},i);await p.waitForTimeout(90)}
+await p.waitForTimeout(500);ok(!/•••/.test(await p.innerText('.mb-card'))&&await p.$('.mb-mask')===null&&Number((await p.innerText('.mb-bal')).replace(/\D/g,''))===bal0,'повторное встряхивание показывает баланс');
 // переводы: PIN обязателен
 await p.click('.mb-tabs button[data-v=send]');await p.waitForTimeout(400);
 ok(/Придумайте PIN/.test(await T()),'без PIN сначала предлагают придумать PIN');
