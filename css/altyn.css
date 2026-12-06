@@ -9,9 +9,9 @@
 .mb-eye{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;min-width:96px;min-height:36px;padding:6px 16px;font-weight:700;letter-spacing:.01em}
 .mb-eye:hover{background:rgba(255,255,255,.24)}.mb-eye[aria-pressed=true]{background:#F2B72B;color:#2B1B00;border-color:#F2B72B}
 .mb-coin{width:72px;height:72px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:coinsw 7s ease-in-out infinite}
-.mb-bal{font:700 3.2rem/1 var(--head,Inter,system-ui);letter-spacing:-.01em;background:linear-gradient(180deg,#FFF3C8,#F2B72B 85%);-webkit-background-clip:text;background-clip:text;color:transparent;min-height:1em}
-.mb-bal span{font:600 1rem var(--body,Inter,system-ui);-webkit-text-fill-color:#FFE19A;opacity:.9}
-.mb-mask{letter-spacing:.12em;-webkit-text-fill-color:#FFE19A}
+.mb-bal{font:700 3.2rem/1 var(--head,Inter,system-ui);letter-spacing:-.01em;min-height:1em;color:#FFE19A}
+.mb-bal .mb-v{background:linear-gradient(180deg,#FFF3C8,#F2B72B 85%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.mb-bal>span:last-child{font:600 1rem var(--body,Inter,system-ui);opacity:.9}
 .mb-sub{margin-top:2px;color:#D3DDF5}.mb-sub b{color:#fff}
 .mb-shake{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:.8rem;color:#B9C6E6;cursor:pointer}
 .mb-shake input{width:18px;height:18px;accent-color:#F2B72B;flex:none}
@@ -21,6 +21,29 @@
 .mb-bonus{display:flex;justify-content:space-between;align-items:center;gap:12px;border-color:#F2B72B;background:linear-gradient(120deg,rgba(242,183,43,.14),transparent)}.mb-bonus p{margin:2px 0 0}
 .eco .kpis{margin:10px 0}
 html[data-contrast=dark] .mb-card,html[data-contrast=yb] .mb-card,html[data-contrast=hcl] .mb-card{background:#0A0A0A;color:#fff}
-html[data-contrast=dark] .mb-bal,html[data-contrast=yb] .mb-bal,html[data-contrast=hcl] .mb-bal{background:none;color:#fff;-webkit-text-fill-color:#fff}
+html[data-contrast=dark] .mb-bal .mb-v,html[data-contrast=yb] .mb-bal .mb-v,html[data-contrast=hcl] .mb-bal .mb-v{background:none;color:#fff;-webkit-text-fill-color:#fff}
 @media(max-width:420px){.mb-bal{font-size:2.6rem}}
 @media(prefers-reduced-motion:reduce){.mb-coin{animation:none}}
+/* ---- скрытие баланса: красивая маска и анимации ---- */
+.mb-mask{display:inline-flex;gap:.16em;align-items:center;height:.9em;vertical-align:baseline;-webkit-text-fill-color:initial}
+.mb-mask i{display:block;width:.34em;height:.34em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF6D6,#F2B72B 55%,#C98A0B);box-shadow:0 0 .5em rgba(242,183,43,.55);animation:mbwave 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*.14s)}
+.mb-sub .mb-mask{font-size:.8rem}.mb-sub .mb-mask i{width:.42em;height:.42em}
+@keyframes mbwave{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-.14em);opacity:1}}
+.mb-v{display:inline-block}
+.mb-eye{display:inline-flex;align-items:center;justify-content:center;gap:7px}.mb-eye svg{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}.mb-eye:active svg{transform:scale(.8) rotate(-12deg)}
+/* скрываем: цифры растворяются, точки по очереди «выпрыгивают» */
+.mb-to-hide .mb-mask i{animation:mbpop .5s cubic-bezier(.2,1.6,.4,1) both,mbwave 2.2s ease-in-out .6s infinite;animation-delay:calc(var(--i)*.07s),calc(.6s + var(--i)*.14s)}
+@keyframes mbpop{from{transform:scale(0) translateY(.3em);opacity:0}}
+.mb-to-hide .mb-coin{animation:mbspin .7s cubic-bezier(.3,1.3,.5,1)}
+.mb-to-hide::before,.mb-to-show::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,225,154,.35) 50%,transparent 70%);transform:translateX(-120%);animation:mbsheen .8s ease-out}
+/* показываем: цифры «выезжают» с размытием, монета делает оборот */
+.mb-to-show .mb-v{animation:mbrise .55s cubic-bezier(.2,.9,.3,1) both}
+.mb-to-show .mb-sub .mb-v{animation-delay:.08s}
+.mb-to-show .mb-coin{animation:mbspin .8s cubic-bezier(.3,1.3,.5,1)}
+@keyframes mbrise{from{opacity:0;transform:translateY(.5em) scale(.9);filter:blur(8px)}}
+@keyframes mbspin{from{transform:rotateY(0) scale(.9)}50%{transform:rotateY(180deg) scale(1.08)}to{transform:rotateY(360deg) scale(1)}}
+@keyframes mbsheen{to{transform:translateX(120%)}}
+.mb-card{position:relative;overflow:hidden}
+.mb-card.is-hidden .mb-coin{filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)) saturate(.6)}
+@media(prefers-reduced-motion:reduce){.mb-mask i,.mb-to-hide .mb-mask i,.mb-to-show .mb-v,.mb-to-hide .mb-coin,.mb-to-show .mb-coin,.mb-to-hide::before,.mb-to-show::before{animation:none!important}}
+.mb-bal .mb-v,.mb-bal .mb-mask{font:inherit;opacity:1;margin:0}.mb-sub .mb-v,.mb-sub .mb-mask{font:inherit}

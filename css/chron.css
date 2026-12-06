@@ -38,7 +38,7 @@ body.ch{margin:0;background:var(--ch-bg);color:var(--ch-ink);font:400 clamp(16px
 .ce a small{opacity:.7;font-weight:700}.ce a b{font:700 clamp(1.6rem,5vw,3.4rem)/1 var(--ch-head);letter-spacing:.02em}
 .ce a.next{text-align:right;align-items:flex-end}
 .ce a:only-child{grid-column:1/-1}
-@media(max-width:640px){.ce{grid-template-columns:1fr}.ce a.next{text-align:left;align-items:flex-start;order:-1}}
+@media(max-width:640px){.ce{grid-template-columns:minmax(0,1fr)}.ce a.next{text-align:left;align-items:flex-start;order:-1}}
 /* появление блоков */
 .cr{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .cr.in{opacity:1;transform:none}

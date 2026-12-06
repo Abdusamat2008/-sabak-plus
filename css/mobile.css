@@ -1,0 +1,73 @@
+/* SABAK+ 2.2 — мобильная версия. Подключается последней. Правило: ничего не шире экрана, всё нажимается пальцем, окна выезжают снизу. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip}
+img,video,canvas,iframe,svg:not(.ui-icon):not(.ic){max-width:100%}
+main,.wrap,.card,.un-wrap,.mb,.mb-sec,.slip,.post,.hd>div,[class*=grid]>*,.frow2>*,.frow3>*,.row>*{min-width:0}
+.card,.slip,.post .pb,.hd h1,.hd .sub,.mb-sec,.vfp-card,td,th,li,dd{overflow-wrap:anywhere}
+/* шапка: одна строка при любой ширине (старое правило .tools из a11y.css ломало перенос) */
+.top .tools{flex-wrap:nowrap;gap:8px;margin:0 0 0 auto;flex-shrink:0}
+.top .brand{min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap}
+@media(max-width:600px){
+  .top{gap:8px;padding:6px max(10px,env(safe-area-inset-left)) 6px max(10px,env(safe-area-inset-right))}
+  .top .brand{font-size:1.3rem}
+  .top .tools{gap:6px}
+  .top .ibtn{min-width:40px;min-height:40px;padding:6px}
+  .usr-b{padding:2px;min-height:40px}
+  .wrap{padding:14px 12px calc(110px + env(safe-area-inset-bottom))}
+  /* iOS приближает страницу, если шрифт поля меньше 16px — отключаем это */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px}
+  .hd h1{font-size:clamp(1.5rem,7vw,2rem)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .btns,.nav-row,.cbtns{flex-wrap:wrap}.nav-row .btn{flex:1 1 140px}
+  .btn{min-height:44px}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .menu{width:min(320px,calc(100vw - 20px));right:-4px}
+  #toast,.toast-host{left:12px;right:12px;transform:none;bottom:calc(88px + env(safe-area-inset-bottom))}
+  .toast-item{border-radius:16px;text-align:center}
+}
+@media(max-width:360px){
+  .top .brand{font-size:1.15rem}.top .brand .bm{width:26px;height:26px}
+  .top .tools{gap:4px}.top .ibtn{min-width:38px;min-height:38px}
+  .nav a{padding:6px 2px}
+}
+@media(pointer:coarse){.ibtn,.btn,.mb-tabs button,.chips button,.un-tabs button,.act,.rx{min-height:44px}.rx,.act{min-width:44px}}
+
+/* ---- окна (диалоги) — снизу вверх, как в мобильных приложениях ---- */
+@media(max-width:700px){
+  .modal{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-width:100%;max-height:92dvh;border-radius:22px 22px 0 0!important;padding:26px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)!important;animation:sheetup .32s cubic-bezier(.2,.9,.3,1);overscroll-behavior:contain}
+  .modal::before{content:"";position:absolute;left:50%;top:8px;width:42px;height:4px;margin-left:-21px;border-radius:4px;background:rgba(11,11,11,.22)}
+  .modal .ibtn.close{position:absolute;right:10px;top:10px;min-width:40px;min-height:40px}
+  .modal-bg{animation:bgfade .25s}
+  .modal form .nav-row,.modal .btns{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:inherit;padding:10px 0 4px}
+  .modal h2{font-size:1.25rem;padding-right:44px}
+}
+@keyframes sheetup{from{transform:translateY(100%)}}@keyframes bgfade{from{opacity:0}}
+
+/* ---- «Үн» на телефоне ---- */
+@media(max-width:820px){
+  .un-wrap{padding:10px 8px 24px;margin:0 -2px;overflow-x:clip}
+  .un-mast{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+  .un-mast .un-tag{flex:1 1 140px;font-size:.82rem;margin:0}
+  .un-me{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .un-bar{flex-direction:column;align-items:stretch;gap:8px}
+  .un-tabs{width:100%;flex:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}.un-tabs::-webkit-scrollbar{display:none}
+  .un-search{width:100%;max-width:none;min-width:0}
+  .trend{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch}.trend::-webkit-scrollbar{display:none}.trend .tg{flex:none}
+  .slip{border-radius:16px}
+  .post header{gap:8px}.post header .ah{min-width:0;flex:1}.post .an{overflow:hidden;text-overflow:ellipsis}
+  .post .pm{max-width:100%;height:auto;max-height:70vh;object-fit:cover}
+  .post footer{flex-wrap:wrap;gap:6px}
+  .rx-row{flex-wrap:wrap}
+  .composer textarea,.ucf textarea{min-height:90px}
+  /* всплывающие меню и палитра реакций — нижние «шторки», не вылезают за экран */
+  .pop,.pop.right{position:fixed;left:10px;right:10px;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;min-width:0;max-height:70dvh;overflow:auto;border-radius:20px;padding:10px;box-shadow:0 -6px 40px rgba(0,0,0,.3);z-index:70;animation:sheetup .26s cubic-bezier(.2,.9,.3,1)}
+  .pop .mi2,.pop button{min-height:46px}
+  .rx-wrap .palette{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:none;flex-wrap:wrap;justify-content:center;gap:4px;padding:12px;border-radius:22px;z-index:70;animation:sheetup .26s cubic-bezier(.2,.9,.3,1)}
+  .rx-wrap .palette .pe{width:48px;height:48px}
+  .emo-panel{max-width:100%}
+  .gate-pair{grid-template-columns:minmax(0,1fr)}
+  .un-edit .thms,.thms{flex-wrap:wrap}
+}
+@media(max-width:380px){.un-word{font-size:2rem}.un-bars{display:none}}
+@media(prefers-reduced-motion:reduce){.modal,.modal-bg,.pop,.rx-wrap .palette{animation:none!important}}
+@media(max-width:420px){.nav a span{font-size:.6rem}.nav a.act{flex:1}.nav a{padding:6px 1px}}

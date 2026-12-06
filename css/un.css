@@ -199,9 +199,9 @@ button.po:hover{border-color:var(--ua);background:var(--us)}
 .words{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.inline{display:flex;gap:8px;align-items:flex-end}.grow{flex:1}
 
 @media(max-width:820px){
-  .un-cols{grid-template-columns:1fr}.un-rail{display:none}.un-rail-m{display:block}
+  .un-cols{grid-template-columns:minmax(0,1fr)}.un-cols>main{min-width:0}.un-rail{display:none}.un-rail-m{display:block}
   .un-wrap{padding:10px 8px 20px;border-radius:0;margin:0 -4px}
-  .gate-pair{grid-template-columns:1fr}.un-search{max-width:none;min-width:100%}
+  .gate-pair{grid-template-columns:minmax(0,1fr)}.un-search{max-width:none;min-width:100%}
   .tool .tl,.un-btn.icon .tl{display:none}.ucm.child{margin-left:22px}
   .rx-wrap .palette{max-width:calc(100vw - 40px);flex-wrap:wrap;border-radius:20px}
 }
