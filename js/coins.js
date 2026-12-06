@@ -41,28 +41,31 @@ const opIcon = l => { const t = (OPK[l.kind] || [0, l.delta > 0 ? 'earn' : 'pay'
 const opTitle = l => l.note || (OPK[l.kind] || ['Операция'])[0];
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
 
-const mask = (hide, v) => hide ? '<span class="mb-mask" aria-hidden="true">•••</span><span class="sr-only">скрыто</span>' : v;
+const mask = (hide, v) => hide ? `<span class="mb-mask" aria-hidden="true">${Array.from({ length: Math.min(6, Math.max(3, String(v).replace(/\D/g, '').length)) }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</span><span class="sr-only">скрыто</span>` : `<span class="mb-v">${v}</span>`;
+const EYE = { on: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', off: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19C5.600 19 2 12 2 12a18 18 0 0 1 5.100-5.900M9.900 4.200A9.700 9.700 0 0 1 12 4c6.400 0 10 8 10 8a18 18 0 0 1-2.200 3.200M1 1l22 22"/></svg>' };
 function mbCard(R, parent) {
   const x = SX(), sh = shakeOn();
   armShake();
-  return `<section class="mb-card" aria-label="Счёт Алтын"><div class="mb-guil" aria-hidden="true"></div>
-    <div class="mb-top"><span class="mb-name"><i class="mb-chip" aria-hidden="true"></i>Алтын${parent ? ' · ребёнок' : ''}</span><button class="mb-eye" data-act="mb-hide" aria-pressed="${x.hide}" aria-label="${x.hide ? 'Показать баланс' : 'Скрыть баланс'}">${x.hide ? 'Показать' : 'Скрыть'}</button></div>
+  const an = x.anim ? ' mb-' + x.anim : ''; x.anim = null;
+  return `<section class="mb-card${x.hide ? ' is-hidden' : ''}${an}" aria-label="Счёт Алтын"><div class="mb-guil" aria-hidden="true"></div>
+    <div class="mb-top"><span class="mb-name"><i class="mb-chip" aria-hidden="true"></i>Алтын${parent ? ' · ребёнок' : ''}</span><button class="mb-eye" data-act="mb-hide" aria-pressed="${x.hide}" aria-label="${x.hide ? 'Показать баланс' : 'Скрыть баланс'}">${x.hide ? EYE.on : EYE.off}<span>${x.hide ? 'Показать' : 'Скрыть'}</span></button></div>
     <div class="mb-bal-row"><img class="mb-coin" src="/img/altyn.svg" alt="" width="72" height="72"><div><small>${parent ? 'Баланс ребёнка' : 'Доступно'}</small><div class="mb-bal" aria-live="polite">${mask(x.hide, R.balance)}<span> алт.</span></div></div></div>
     <div class="mb-sub"><span>Заработано <b>${mask(x.hide, R.earned)}</b></span><span>Потрачено <b>${mask(x.hide, R.spent)}</b></span></div>
-    <label class="mb-shake"><input type="checkbox" data-act="mb-shake" ${sh ? 'checked' : ''}> Скрывать баланс, если встряхнуть телефон</label></section>`;
+    <label class="mb-shake"><input type="checkbox" data-act="mb-shake" ${sh ? 'checked' : ''}> Встряхните телефон — баланс скроется, ещё раз — покажется</label></section>`;
 }
 // ---- скрытие баланса: кнопкой, встряхиванием и при уходе из приложения
 const shakeOn = () => lsGet('sabak.mb.shake', 'auto') === 'auto' ? !(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') : !!lsGet('sabak.mb.shake', false);
 let shakeArmed = false;
-function hideNow(why) { const m = SX(); if (m.hide) return; m.hide = true; lsSet('sabak.mb.hide', true); if (document.querySelector('.mb-card')) { rerender(); if (why === 'shake') toast('Баланс скрыт', 'ok'); } }
+function setHide(v, why) { const m = SX(); if (m.hide === v) return; m.hide = v; m.anim = v ? 'to-hide' : 'to-show'; lsSet('sabak.mb.hide', v); if (why === 'shake') { try { navigator.vibrate && navigator.vibrate(v ? [25] : [18, 40, 18]); } catch {} } if (document.querySelector('.mb-card')) { rerender(); if (why === 'shake') toast(v ? 'Баланс скрыт' : 'Баланс показан', 'ok'); } }
+const hideNow = why => setHide(true, why);
 function armShake() {
   if (shakeArmed || typeof window === 'undefined') return; shakeArmed = true;
-  let last = 0, hits = 0, t0 = 0, px = 0, py = 0, pz = 0;
+  let last = 0, hits = 0, t0 = 0, px = 0, py = 0, pz = 0, lastToggle = 0;
   window.addEventListener('devicemotion', e => {
     if (!shakeOn() || !document.querySelector('.mb-card')) return;
     const a = e.accelerationIncludingGravity; if (!a) return; const now = Date.now(); if (now - last < 60) return; last = now;
     const d = Math.abs((a.x || 0) - px) + Math.abs((a.y || 0) - py) + Math.abs((a.z || 0) - pz); px = a.x || 0; py = a.y || 0; pz = a.z || 0;
-    if (d > 28) { if (now - t0 > 900) hits = 0; t0 = now; hits++; if (hits >= 3) { hits = 0; hideNow('shake'); } }
+    if (d > 28) { if (now - t0 > 900) hits = 0; t0 = now; hits++; if (hits >= 3) { hits = 0; if (now - lastToggle > 1500) { lastToggle = now; setHide(!SX().hide, 'shake'); } } }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && shakeOn()) hideNow('away'); });
 }
@@ -206,7 +209,7 @@ export async function act(a, el) {
   switch (a) {
     case 'coin-open': x.item = el.dataset.id; x.form = {}; rerender(); return true;
     case 'coin-close': x.item = null; rerender(); return true;
-    case 'mb-hide': { const m = SX(); m.hide = !m.hide; lsSet('sabak.mb.hide', m.hide); rerender(); return true; }
+    case 'mb-hide': setHide(!SX().hide); return true;
     case 'mb-go': { const m = SX(); m.tab = el.dataset.v === 'goal' ? 'home' : el.dataset.v; if (m.tab !== 'send') m.tr = { to: '', amount: 5, note: '', step: 'form' }; m.goalEdit = el.dataset.v === 'goal' && !lsGet(goalKey(S.state().session.id), null); rerender(); if (el.dataset.v === 'goal') setTimeout(() => { const g = document.getElementById('mb-goal'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); else window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
     case 'mb-cat': SX().cat = el.dataset.v; rerender(); return true;
     case 'mb-flt': SX().flt = el.dataset.v; rerender(); return true;

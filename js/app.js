@@ -28,6 +28,9 @@ import * as IdCard from './idcard.js';
 import * as Backup from './backup.js';
 import * as Profile from './profile.js';
 import * as Verify from './verify.js';
+import * as Install from './install.js';
+import * as Welcome from './welcome.js';
+import { siteIcon } from './ui-icons.js';
 { const m = location.pathname.match(/^\/v\/([A-Za-z0-9.\-]+)\/?$/); if (m) history.replaceState(null, '', '/app#/v/' + m[1]); }
 import * as Kids from './kids.js';
 import * as Devices from './devices.js';
@@ -84,7 +87,8 @@ function netPill() {
   const p = S.pending(), off = S.isOffline();
   if (off) return `<span class="net off" role="status" title="${t('offline_msg')}"><i></i>${t('offline')}${p ? ` · ${p}` : ''}</span>`;
   if (p) return `<span class="net sync" role="status"><i></i>↻ ${p}</span>`;
-  return `<span class="net on" role="status" title="${t('online')}"><i></i><span class="net-t">${t('online')}</span></span>`;
+  if (Install.isInstalled()) return '';       // приложение уже установлено — на этом месте ничего нет
+  return `<button class="net inst" data-act="pwa-install" aria-label="Установить приложение SABAK+" title="Установить SABAK+ на это устройство">${siteIcon('install', 'download', 16)}<span class="net-t">Установить</span></button>`;
 }
 
 function shell(content) {
@@ -523,6 +527,7 @@ function render() {
   window.scrollTo(0, y);
   const sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = sheetScroll;
   if (focusId) { const f = document.getElementById(focusId); if (f) f.focus(); }
+  if (!authLike && st.session && !(S.isLive() && Privacy.needed())) setTimeout(() => Welcome.maybe(st.session.role), 700);
 }
 window.__render = render;
 window.addEventListener('sabak:queued', () => toast('Нет связи: сохранено на устройстве, отправится само', 'ok'));
@@ -541,6 +546,7 @@ async function bgHydrate(force) {
   bgBusy = true;
   try { if (force || await S.changed()) await S.hydrate(); } catch {} finally { bgBusy = false; }
 }
+Install.onChange(() => render());
 Net.onChange(v => { toast(v ? t('online') : t('offline_msg'), v ? 'ok' : 'warn'); render(); if (v) { scheduleFlush(); bgHydrate(true); } });
 setInterval(() => { if (S.pending()) scheduleFlush(); }, 15000);
 setInterval(() => bgHydrate(), 45000 + Math.floor(Math.random() * 15000));   // разброс, чтобы тысячи устройств не стучались одновременно
@@ -600,7 +606,7 @@ document.addEventListener('click', async e => {
     } catch { ui.cloud[key] = t('ai_cloud_off'); }
     out.textContent = ui.cloud[key]; return;
   }
-  for (const m of [Auth, People, Admin, Sched, Archive, Super, Coins, News, Un, Cal, Reports, IdCard, Backup, Privacy, Verify, Kids, Access, Dir]) if (await m.act(act, el)) return;
+  for (const m of [Install, Auth, People, Admin, Sched, Archive, Super, Coins, News, Un, Cal, Reports, IdCard, Backup, Privacy, Verify, Kids, Access, Dir]) if (await m.act(act, el)) return;
 });
 document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.act === 'gdate') { ui.gdate = e.target.value; render(); return; }
