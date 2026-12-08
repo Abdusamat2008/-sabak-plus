@@ -119,6 +119,7 @@ export async function call(name, args = {}) {
     case 'super_issue_key': { const k = 'SABAK-' + [0, 1, 2].map(() => Math.random().toString(36).slice(2, 6).toUpperCase()).join('-'); d.keys.unshift({ id: nid(), note: args.p_note || '', created: new Date().toISOString(), used: null, school: null, key: k }); logd(null, 'super.key_issued', { note: args.p_note }); save(); return { ok: true, key: k }; }
     case 'super_keys': return { ok: true, keys: d.keys };
     case 'super_key_revoke': d.keys = d.keys.filter(k => k.id !== args.p_id || k.used); save(); return { ok: true };
+    case 'super_errors': return { ok: true, day: 0, groups: [] };
     case 'super_traffic': return demoTraffic(Math.max(1, Math.min(90, args.p_days || 7)));
     case 'super_audit': { const rows = [...d.audit, ...d.schools.flatMap(s => s.audit.map(a => ({ ...a, school: s.name, school_id: s.id })))].filter(a => (!args.p_school || a.school_id === args.p_school) && (!args.p_action || a.action.startsWith(args.p_action))).sort((a, b) => b.at.localeCompare(a.at)); return { ok: true, rows: rows.slice(0, args.p_limit || 100) }; }
     case 'super_system': return { ok: true, db_mb: 38.4, tables: { grades: d.schools.reduce((n, s) => n + s.stats.grades, 0), attendance: 84210, students: d.schools.reduce((n, s) => n + s.stats.students, 0), profiles: 2310, notifications: 5120, audit_log: 1840, invites: 960, invite_attempts: 412, archive_years: 4, support_tickets: d.tickets.length }, failed_codes_24h: 7, locked_now: 0, cleanable: { attempts: 305, invites: 41, notifs: 1200 } };

@@ -148,7 +148,16 @@ function gradeNote(a) {
   save(); S.touch(); return { ok: true };
 }
 
-const DEMO = { term_tick_all: () => ({ ok: true, archived: tick().archived.length }), calendar_get: calGet, calendar_set: calSet, term_tick: tick, student_history: history, past_grade_set: pastSet, report_rows: report, id_card: idCard, grade_detail: gradeDetail, grade_note_set: gradeNote };
+const SK = 'sabak.demo.seal';
+const sealGet = () => { let v = null; try { v = JSON.parse(localStorage.getItem(SK) || 'null'); } catch {} return { ok: true, seal: v }; };
+const sealSet = a => {
+  if (sess().role !== 'admin') return err('forbidden');
+  const b = String(a.p_png_b64 || ''); if (b.length > 560000) return err('seal_big');
+  if (!/^[A-Za-z0-9+/]+=*$/.test(b) || !b.startsWith('iVBORw0KGgo') || !(a.p_w >= 64 && a.p_w <= 2048 && a.p_h >= 64 && a.p_h <= 2048)) return err('seal_format');
+  try { localStorage.setItem(SK, JSON.stringify({ png: b, w: a.p_w, h: a.p_h, at: new Date().toISOString() })); } catch { return err('seal_big'); } return { ok: true };
+};
+const sealDel = () => { if (sess().role !== 'admin') return err('forbidden'); try { localStorage.removeItem(SK); } catch {} return { ok: true }; };
+const DEMO = { school_seal_get: sealGet, school_seal_set: sealSet, school_seal_delete: sealDel, term_tick_all: () => ({ ok: true, archived: tick().archived.length }), calendar_get: calGet, calendar_set: calSet, term_tick: tick, student_history: history, past_grade_set: pastSet, report_rows: report, id_card: idCard, grade_detail: gradeDetail, grade_note_set: gradeNote };
 
 export async function call(name, args = {}) {
   if (live()) {
@@ -162,7 +171,7 @@ export const ERR = {
   forbidden: 'Нет доступа', bad_year: 'Учебный год вида 2026/2027', items: 'Заполните даты четвертей и каникул', range: 'Дата окончания раньше даты начала', outside_year: 'Даты должны быть между 1 августа и 31 августа следующего года',
   dup: 'Одна и та же четверть указана дважды', overlap: 'Периоды пересекаются: проверьте даты', order: 'Четверти должны идти по порядку', archived: 'По этой четверти уже сделан архив, её даты менять нельзя',
   no_term: 'Для этого периода в календаре нет дат четверти', not_past: 'Прошлые годы вносят только за завершившиеся учебные годы', quarter: 'Неверная четверть', subject: 'Нет такого предмета', value: 'Оценка от 2 до 5', long: 'Слишком длинный текст',
-  not_deployed: 'Сервер ещё не обновлён: выполните schema_v8.sql в Supabase', network: 'Нет связи', not_found: 'Не найдено',
+  not_deployed: 'Сервер ещё не обновлён: выполните schema_v8.sql в Supabase', network: 'Нет связи', not_found: 'Не найдено', seal_big: 'Файл печати слишком большой (до 400 КБ)', seal_format: 'Печать должна быть PNG',
 };
 export const need = r => { if (!r || !r.ok) throw new Error(ERR[r && r.error] || (r && r.error) || 'Ошибка'); return r; };
 

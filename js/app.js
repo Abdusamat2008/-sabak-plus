@@ -1,3 +1,4 @@
+import './monitor.js';
 import * as S from './store.js';
 import { t, setLang, getLang, AFFIRMATIONS } from './i18n.js';
 import * as Ky from './ky.js';
@@ -25,6 +26,7 @@ import * as Term from './termcal.js';
 import * as Cal from './cal.js';
 import * as Reports from './reports.js';
 import * as IdCard from './idcard.js';
+import * as Seal from './seal.js';
 import * as Backup from './backup.js';
 import * as Profile from './profile.js';
 import * as Verify from './verify.js';
@@ -72,7 +74,7 @@ const NAV = {
   parent: [L1('parent', 'nav_week', 'home'),
     L1('parent/subjects', 'nav_subjects', 'book'), L1('parent/schedule', 'nav_schedule', 'cal'), L1('parent/hw', 'nav_hw', 'check'), L1('parent/history', 'Табель', 'list')],
   admin: [L1('admin', 'Обзор', 'chart'),
-    G('ppl', 'Люди', 'users', [['admin/teachers', 'Педагоги', 'users'], ['admin/students', 'Ученики', 'user'], ['admin/access', 'Доступ', 'shield'], ['admin/check', 'Проверка удостоверений', 'shield']]),
+    G('ppl', 'Люди', 'users', [['admin/teachers', 'Педагоги', 'users'], ['admin/students', 'Ученики', 'user'], ['admin/access', 'Доступ', 'shield'], ['admin/check', 'Проверка удостоверений', 'shield'], ['admin/seal', 'Печать школы', 'shield']]),
     G('study', 'Учёба', 'book', [['admin/classes', 'Классы', 'users'], ['admin/subjects', 'Предметы', 'book'], ['admin/attendance', 'Посещаемость', 'check'], ['admin/schedule', 'Расписание', 'cal'], ['admin/calendar', 'Четверти', 'cal'], ['admin/reports', 'Отчёты', 'file'], ['admin/past', 'Прошлые годы', 'list']]),
     G('talk', 'Общение', 'news', [['admin/news', 'Новости', 'news'], ['admin/un', 'Үн', 'voice'], ['admin/mail', 'Обращения', 'mail'], ['admin/requests', 'Алтыны', 'coin']])],
 };
@@ -477,6 +479,7 @@ function view() {
       if (sub[1] === 'attendance') return Dir.attendancePage();
       if (sub[1] === 'schedule') return Sched.adminPage();
       if (sub[1] === 'check') return Verify.page();
+      if (sub[1] === 'seal') return Seal.page();
       if (sub[1] === 'calendar') return Cal.page();
       if (sub[1] === 'reports') return Reports.reportsPage();
       if (sub[1] === 'past') return Reports.pastPage();
@@ -606,11 +609,11 @@ document.addEventListener('click', async e => {
     } catch { ui.cloud[key] = t('ai_cloud_off'); }
     out.textContent = ui.cloud[key]; return;
   }
-  for (const m of [Install, Auth, People, Admin, Sched, Archive, Super, Coins, News, Un, Cal, Reports, IdCard, Backup, Privacy, Verify, Kids, Access, Dir]) if (await m.act(act, el)) return;
+  for (const m of [Install, Auth, People, Admin, Sched, Archive, Super, Coins, News, Un, Cal, Reports, IdCard, Seal, Backup, Privacy, Verify, Kids, Access, Dir]) if (await m.act(act, el)) return;
 });
 document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.act === 'gdate') { ui.gdate = e.target.value; render(); return; }
-  if (People.onChange(e.target) || Auth.onChange(e.target) || Sched.onChange(e.target) || Super.onChange(e.target) || Cal.onChange(e.target) || Reports.onChange(e.target) || IdCard.onChange(e.target)) return;
+  if (Seal.onChange(e.target) || People.onChange(e.target) || Auth.onChange(e.target) || Sched.onChange(e.target) || Super.onChange(e.target) || Cal.onChange(e.target) || Reports.onChange(e.target) || IdCard.onChange(e.target)) return;
   if (e.target.type === 'file' || e.target.type === 'checkbox') { Un.onChange(e.target); }
   if (Dir.onChange(e.target)) return;
   const el = e.target.closest('select[data-act]'); if (!el) return;

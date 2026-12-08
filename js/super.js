@@ -296,6 +296,14 @@ function auditPage() {
   <div class="card">${wait(R) || auditRows(R)}</div>`;
 }
 
+function errorsCard() {
+  const E = load('errors', async () => need(await D.call('super_errors')));
+  if (E === 'loading') return '<div class="card"><h3>Ошибки в интерфейсе</h3><p class="muted">Загружаем…</p></div>';
+  if (!E || E.err) return '';
+  return `<div class="card"><div class="sec-h"><h3>Ошибки в интерфейсе (7 дней)</h3><span class="muted">За сутки: <b>${E.day}</b></span></div>
+  ${E.groups.length ? `<div class="dtable">${E.groups.map(g => `<div class="row"><div><b>${esc(g.msg)}</b><small class="muted">${esc(g.src || '—')} · версия ${esc(g.ver || '—')} · последняя ${ago(g.last)}</small></div><div><b>${g.n}</b></div></div>`).join('')}</div>` : '<p class="muted">Ошибок нет — всё работает.</p>'}
+  <p class="muted small">Отправляются только текст ошибки, файл и страница без параметров. Имён, оценок и токенов здесь нет.</p></div>`;
+}
 function systemPage() {
   const Y = load('system', async () => need(await D.call('super_system'))), w = wait(Y);
   const now = Archive.endedLabel() || Archive.yearLabelOf();
@@ -306,6 +314,7 @@ function systemPage() {
   <div class="kpis">${kpi('Размер базы', Y.db_mb + ' МБ')}${kpi('Неверных кодов за 24 ч', Y.failed_codes_24h)}${kpi('Заблокировано на 15 мин', Y.locked_now)}${kpi('Режим', live() ? 'Live' : 'Демо')}</div>
   <div class="card"><h3>Размер таблиц (строк)</h3>${Object.entries(Y.tables).sort((a, b) => b[1] - a[1]).map(([k, n]) => hbar(NAMES[k] || k, n, max)).join('')}</div>
   <div class="card"><h3>Очистка служебных данных</h3><p class="muted">Можно удалить: ${Y.cleanable.attempts} старых попыток ввода кодов (старше 7 дней), ${Y.cleanable.invites} просроченных приглашений (старше 30 дней), ${Y.cleanable.notifs} прочитанных уведомлений (старше 90 дней). Оценки, архив и аккаунты не затрагиваются.</p><button class="btn" data-act="sup-cleanup">🧹 Очистить</button></div>
+  ${errorsCard()}
   <div class="card"><h3>Архив учебного года во всех школах</h3><p class="muted">Сохранит выбранный год в архив каждой школы, где его ещё нет. Журнал не очищается.</p><form data-form="sup-archive-all" class="inline"><label class="fld"><span>Учебный год</span><input name="label" value="${esc(now)}" pattern="\\d{4}/\\d{4}" required></label><button class="btn" type="submit">🗄 Сохранить в архив</button></form></div>`;
 }
 
